@@ -15,6 +15,7 @@
                                             <li data-section-id="setup"><a href="#section-setup">Setup</a></li>
                                             <li data-section-id="world"><a href="#section-world">World</a></li>
                                             <li data-section-id="worldConfiguration"><a href="#section-worldConfiguration">World Configuration</a></li>
+                                            <li data-section-id="plane"><a href="#section-plane">Plane</a></li>
                                             <li data-section-id="display"><a href="#section-display">Display</a></li>
                                             <li data-section-id="background"><a href="#section-background">Background</a></li>
                                             <li data-section-id="bitmap"><a href="#section-bitmap">Bitmap</a></li>
@@ -50,6 +51,7 @@
                                             <li data-section-id="setup"><a href="#section-setup">Setup</a></li>
                                             <li data-section-id="world"><a href="#section-world">World</a></li>
                                             <li data-section-id="worldConfiguration"><a href="#section-worldConfiguration">World Configuration</a></li>
+                                            <li data-section-id="plane"><a href="#section-plane">Plane</a></li>
                                             <li data-section-id="display"><a href="#section-display">Display</a></li>
                                             <li data-section-id="background"><a href="#section-background">Background</a></li>
                                             <li data-section-id="bitmap"><a href="#section-bitmap">Bitmap</a></li>
@@ -154,246 +156,38 @@
                                                                                                                     <div class="definition-block definition-note last"><p>By default, the main display has a camera already set.</p></div>
                                                                     </div>
                             </div>
-                                                                                                            <div id="def-world-setPlaneBitmap" class="definition" definition>
+                                                                                                            <div id="def-world-getFloor" class="definition" definition>
                                 <div class="definition-header">
                                     <div class="definition-header-primary">
-                                        <div class="definition-header-left"><div class="definition-title"><span class="definition-language">Lua</span><span class="definition-title-label">mode7.world:setPlaneBitmap(bitmap)</span><a href="Lua-API.html#def-world-setPlaneBitmap" class="definition-permalink" permalink>#</a></div></div>
+                                        <div class="definition-header-left"><div class="definition-title"><span class="definition-language">Lua</span><span class="definition-title-label">mode7.world:getFloor() <span class="definition-return-type">mode7.plane</span></span><a href="Lua-API.html#def-world-getFloor" class="definition-permalink" permalink>#</a></div></div>
                                         <div class="definition-header-right">
-                                            <a href="javascript:;" class="more-button" data-more="more-world-setPlaneBitmap"><svg class="icon icon--small" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                            <a href="javascript:;" class="more-button" data-more="more-world-getFloor"><svg class="icon icon--small" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
     <polyline points="5 9 12 16 19 9"></polyline>
 </svg></a>
                                         </div>
                                     </div>
-                                                                            <div class="definition-header-more" id="more-world-setPlaneBitmap">
-                                            <div class="definition-title"><span class="definition-language">C</span><span class="definition-title-label">PDMode7_Display* mode7->world->setPlaneBitmap(PDMode7_World *world, PDMode7_Bitmap *bitmap);</span><a href="C-API.html#def-world-setPlaneBitmap" class="definition-permalink" permalink>#</a></div>                                        </div>
+                                                                            <div class="definition-header-more" id="more-world-getFloor">
+                                            <div class="definition-title"><span class="definition-language">C</span><span class="definition-title-label">PDMode7_Plane* mode7->world->getFloor(PDMode7_World *world);</span><a href="C-API.html#def-world-getFloor" class="definition-permalink" permalink>#</a></div>                                        </div>
                                                                     </div>
                                 <div class="definition-content">
-                                                                                                                                                        <div class="definition-block definition-description"><p>Sets a bitmap for the plane.</p></div>
-                                                                                                                    <div class="definition-block definition-note last"><p>The bitmap is a grayscale image loaded with <a class="definition-link" href="#def-bitmap-loadPGM">bitmap.loadPGM(path)</a>.</p></div>
+                                                                                                                                                        <div class="definition-block definition-description last"><p>Returns the floor plane.</p></div>
                                                                     </div>
                             </div>
-                                                                                                            <div id="def-world-getPlaneBitmap" class="definition" definition>
+                                                                                                            <div id="def-world-getCeiling" class="definition" definition>
                                 <div class="definition-header">
                                     <div class="definition-header-primary">
-                                        <div class="definition-header-left"><div class="definition-title"><span class="definition-language">Lua</span><span class="definition-title-label">mode7.world:getPlaneBitmap() <span class="definition-return-type">mode7.bitmap</span></span><a href="Lua-API.html#def-world-getPlaneBitmap" class="definition-permalink" permalink>#</a></div></div>
+                                        <div class="definition-header-left"><div class="definition-title"><span class="definition-language">Lua</span><span class="definition-title-label">mode7.world:getCeiling() <span class="definition-return-type">mode7.plane</span></span><a href="Lua-API.html#def-world-getCeiling" class="definition-permalink" permalink>#</a></div></div>
                                         <div class="definition-header-right">
-                                            <a href="javascript:;" class="more-button" data-more="more-world-getPlaneBitmap"><svg class="icon icon--small" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                            <a href="javascript:;" class="more-button" data-more="more-world-getCeiling"><svg class="icon icon--small" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
     <polyline points="5 9 12 16 19 9"></polyline>
 </svg></a>
                                         </div>
                                     </div>
-                                                                            <div class="definition-header-more" id="more-world-getPlaneBitmap">
-                                            <div class="definition-title"><span class="definition-language">C</span><span class="definition-title-label">PDMode7_Bitmap* mode7->world->getPlaneBitmap(PDMode7_World *world);</span><a href="C-API.html#def-world-getPlaneBitmap" class="definition-permalink" permalink>#</a></div>                                        </div>
+                                                                            <div class="definition-header-more" id="more-world-getCeiling">
+                                            <div class="definition-title"><span class="definition-language">C</span><span class="definition-title-label">PDMode7_Plane* mode7->world->getCeiling(PDMode7_World *world);</span><a href="C-API.html#def-world-getCeiling" class="definition-permalink" permalink>#</a></div>                                        </div>
                                                                     </div>
                                 <div class="definition-content">
-                                                                                                                                                        <div class="definition-block definition-description last"><p>Returns the plane bitmap.</p></div>
-                                                                    </div>
-                            </div>
-                                                                                                            <div id="def-world-setPlaneFillColor" class="definition" definition>
-                                <div class="definition-header">
-                                    <div class="definition-header-primary">
-                                        <div class="definition-header-left"><div class="definition-title"><span class="definition-language">Lua</span><span class="definition-title-label">mode7.world:setPlaneFillColor(color)</span><a href="Lua-API.html#def-world-setPlaneFillColor" class="definition-permalink" permalink>#</a></div></div>
-                                        <div class="definition-header-right">
-                                            <a href="javascript:;" class="more-button" data-more="more-world-setPlaneFillColor"><svg class="icon icon--small" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-    <polyline points="5 9 12 16 19 9"></polyline>
-</svg></a>
-                                        </div>
-                                    </div>
-                                                                            <div class="definition-header-more" id="more-world-setPlaneFillColor">
-                                            <div class="definition-title"><span class="definition-language">C</span><span class="definition-title-label">void mode7->world->setPlaneFillColor(PDMode7_World *world, PDMode7_Color color);</span><a href="C-API.html#def-world-setPlaneFillColor" class="definition-permalink" permalink>#</a></div>                                        </div>
-                                                                    </div>
-                                <div class="definition-content">
-                                                                                                                                                        <div class="definition-block definition-description"><p>Sets the plane color to be used for the out-of-bounds space.</p></div>
-                                                                                                                    <div class="definition-block definition-note last"><p>Create the color with mode7.color.grayscale.new(gray, alpha)</p></div>
-                                                                    </div>
-                            </div>
-                                                                                                            <div id="def-world-getPlaneFillColor" class="definition" definition>
-                                <div class="definition-header">
-                                    <div class="definition-header-primary">
-                                        <div class="definition-header-left"><div class="definition-title"><span class="definition-language">Lua</span><span class="definition-title-label">mode7.world:getPlaneFillColor() <span class="definition-return-type">mode7.color</span></span><a href="Lua-API.html#def-world-getPlaneFillColor" class="definition-permalink" permalink>#</a></div></div>
-                                        <div class="definition-header-right">
-                                            <a href="javascript:;" class="more-button" data-more="more-world-getPlaneFillColor"><svg class="icon icon--small" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-    <polyline points="5 9 12 16 19 9"></polyline>
-</svg></a>
-                                        </div>
-                                    </div>
-                                                                            <div class="definition-header-more" id="more-world-getPlaneFillColor">
-                                            <div class="definition-title"><span class="definition-language">C</span><span class="definition-title-label">PDMode7_Color mode7->world->getPlaneFillColor(PDMode7_World *world);</span><a href="C-API.html#def-world-getPlaneFillColor" class="definition-permalink" permalink>#</a></div>                                        </div>
-                                                                    </div>
-                                <div class="definition-content">
-                                                                                                                                                        <div class="definition-block definition-description last"><p>Returns the plane color to be used for the out-of-bounds space.</p></div>
-                                                                    </div>
-                            </div>
-                                                                                                            <div id="def-world-setCeilingBitmap" class="definition" definition>
-                                <div class="definition-header">
-                                    <div class="definition-header-primary">
-                                        <div class="definition-header-left"><div class="definition-title"><span class="definition-language">Lua</span><span class="definition-title-label">mode7.world:setCeilingBitmap(bitmap)</span><a href="Lua-API.html#def-world-setCeilingBitmap" class="definition-permalink" permalink>#</a></div></div>
-                                        <div class="definition-header-right">
-                                            <a href="javascript:;" class="more-button" data-more="more-world-setCeilingBitmap"><svg class="icon icon--small" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-    <polyline points="5 9 12 16 19 9"></polyline>
-</svg></a>
-                                        </div>
-                                    </div>
-                                                                            <div class="definition-header-more" id="more-world-setCeilingBitmap">
-                                            <div class="definition-title"><span class="definition-language">C</span><span class="definition-title-label">PDMode7_Display* mode7->world->setCeilingBitmap(PDMode7_World *world, PDMode7_Bitmap *bitmap);</span><a href="C-API.html#def-world-setCeilingBitmap" class="definition-permalink" permalink>#</a></div>                                        </div>
-                                                                    </div>
-                                <div class="definition-content">
-                                                                                                                                                        <div class="definition-block definition-description"><p>Sets a bitmap for the ceiling.</p></div>
-                                                                                                                    <div class="definition-block definition-note last"><p>You need to compile the library with the macro <b>PD_MODE7_CEILING 1</b> to use this feature. The bitmap is a grayscale image loaded with <a class="definition-link" href="#def-bitmap-loadPGM">bitmap.loadPGM(path)</a>.</p></div>
-                                                                    </div>
-                            </div>
-                                                                                                            <div id="def-world-getCeilingBitmap" class="definition" definition>
-                                <div class="definition-header">
-                                    <div class="definition-header-primary">
-                                        <div class="definition-header-left"><div class="definition-title"><span class="definition-language">Lua</span><span class="definition-title-label">mode7.world:getCeilingBitmap() <span class="definition-return-type">mode7.bitmap</span></span><a href="Lua-API.html#def-world-getCeilingBitmap" class="definition-permalink" permalink>#</a></div></div>
-                                        <div class="definition-header-right">
-                                            <a href="javascript:;" class="more-button" data-more="more-world-getCeilingBitmap"><svg class="icon icon--small" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-    <polyline points="5 9 12 16 19 9"></polyline>
-</svg></a>
-                                        </div>
-                                    </div>
-                                                                            <div class="definition-header-more" id="more-world-getCeilingBitmap">
-                                            <div class="definition-title"><span class="definition-language">C</span><span class="definition-title-label">PDMode7_Bitmap* mode7->world->getCeilingBitmap(PDMode7_World *world);</span><a href="C-API.html#def-world-getCeilingBitmap" class="definition-permalink" permalink>#</a></div>                                        </div>
-                                                                    </div>
-                                <div class="definition-content">
-                                                                                                                                                        <div class="definition-block definition-description last"><p>Returns the ceiling bitmap.</p></div>
-                                                                    </div>
-                            </div>
-                                                                                                            <div id="def-world-setCeilingFillColor" class="definition" definition>
-                                <div class="definition-header">
-                                    <div class="definition-header-primary">
-                                        <div class="definition-header-left"><div class="definition-title"><span class="definition-language">Lua</span><span class="definition-title-label">mode7.world:setCeilingFillColor(color)</span><a href="Lua-API.html#def-world-setCeilingFillColor" class="definition-permalink" permalink>#</a></div></div>
-                                        <div class="definition-header-right">
-                                            <a href="javascript:;" class="more-button" data-more="more-world-setCeilingFillColor"><svg class="icon icon--small" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-    <polyline points="5 9 12 16 19 9"></polyline>
-</svg></a>
-                                        </div>
-                                    </div>
-                                                                            <div class="definition-header-more" id="more-world-setCeilingFillColor">
-                                            <div class="definition-title"><span class="definition-language">C</span><span class="definition-title-label">void mode7->world->setCeilingFillColor(PDMode7_World *world, PDMode7_Color color);</span><a href="C-API.html#def-world-setCeilingFillColor" class="definition-permalink" permalink>#</a></div>                                        </div>
-                                                                    </div>
-                                <div class="definition-content">
-                                                                                                                                                        <div class="definition-block definition-description"><p>Sets the ceiling color to be used for the out-of-bounds space.</p></div>
-                                                                                                                    <div class="definition-block definition-note last"><p>Create the color with mode7.color.grayscale.new(gray, alpha)</p></div>
-                                                                    </div>
-                            </div>
-                                                                                                            <div id="def-world-getCeilingFillColor" class="definition" definition>
-                                <div class="definition-header">
-                                    <div class="definition-header-primary">
-                                        <div class="definition-header-left"><div class="definition-title"><span class="definition-language">Lua</span><span class="definition-title-label">mode7.world:getCeilingFillColor() <span class="definition-return-type">mode7.color</span></span><a href="Lua-API.html#def-world-getCeilingFillColor" class="definition-permalink" permalink>#</a></div></div>
-                                        <div class="definition-header-right">
-                                            <a href="javascript:;" class="more-button" data-more="more-world-getCeilingFillColor"><svg class="icon icon--small" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-    <polyline points="5 9 12 16 19 9"></polyline>
-</svg></a>
-                                        </div>
-                                    </div>
-                                                                            <div class="definition-header-more" id="more-world-getCeilingFillColor">
-                                            <div class="definition-title"><span class="definition-language">C</span><span class="definition-title-label">PDMode7_Color mode7->world->getCeilingFillColor(PDMode7_World *world);</span><a href="C-API.html#def-world-getCeilingFillColor" class="definition-permalink" permalink>#</a></div>                                        </div>
-                                                                    </div>
-                                <div class="definition-content">
-                                                                                                                                                        <div class="definition-block definition-description last"><p>Returns the ceiling color to be used for the out-of-bounds space.</p></div>
-                                                                    </div>
-                            </div>
-                                                                                                            <div id="def-world-setPlaneTilemap" class="definition" definition>
-                                <div class="definition-header">
-                                    <div class="definition-header-primary">
-                                        <div class="definition-header-left"><div class="definition-title"><span class="definition-language">Lua</span><span class="definition-title-label">mode7.world:setPlaneTilemap(tilemap)</span><a href="Lua-API.html#def-world-setPlaneTilemap" class="definition-permalink" permalink>#</a></div></div>
-                                        <div class="definition-header-right">
-                                            <a href="javascript:;" class="more-button" data-more="more-world-setPlaneTilemap"><svg class="icon icon--small" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-    <polyline points="5 9 12 16 19 9"></polyline>
-</svg></a>
-                                        </div>
-                                    </div>
-                                                                            <div class="definition-header-more" id="more-world-setPlaneTilemap">
-                                            <div class="definition-title"><span class="definition-language">C</span><span class="definition-title-label">void mode7->world->setPlaneTilemap(PDMode7_World *world, PDMode7_Tilemap *tilemap);</span><a href="C-API.html#def-world-setPlaneTilemap" class="definition-permalink" permalink>#</a></div>                                        </div>
-                                                                    </div>
-                                <div class="definition-content">
-                                                                                                                                                        <div class="definition-block definition-description last"><p>Sets a tilemap for the plane.</p></div>
-                                                                    </div>
-                            </div>
-                                                                                                            <div id="def-world-getPlaneTilemap" class="definition" definition>
-                                <div class="definition-header">
-                                    <div class="definition-header-primary">
-                                        <div class="definition-header-left"><div class="definition-title"><span class="definition-language">Lua</span><span class="definition-title-label">mode7.world:getPlaneTilemap() <span class="definition-return-type">mode7.tilemap</span></span><a href="Lua-API.html#def-world-getPlaneTilemap" class="definition-permalink" permalink>#</a></div></div>
-                                        <div class="definition-header-right">
-                                            <a href="javascript:;" class="more-button" data-more="more-world-getPlaneTilemap"><svg class="icon icon--small" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-    <polyline points="5 9 12 16 19 9"></polyline>
-</svg></a>
-                                        </div>
-                                    </div>
-                                                                            <div class="definition-header-more" id="more-world-getPlaneTilemap">
-                                            <div class="definition-title"><span class="definition-language">C</span><span class="definition-title-label">PDMode7_Tilemap* mode7->world->getPlaneTilemap(PDMode7_World *world);</span><a href="C-API.html#def-world-getPlaneTilemap" class="definition-permalink" permalink>#</a></div>                                        </div>
-                                                                    </div>
-                                <div class="definition-content">
-                                                                                                                                                        <div class="definition-block definition-description last"><p>Gets the plane tilemap.</p></div>
-                                                                    </div>
-                            </div>
-                                                                                                            <div id="def-world-setCeilingTilemap" class="definition" definition>
-                                <div class="definition-header">
-                                    <div class="definition-header-primary">
-                                        <div class="definition-header-left"><div class="definition-title"><span class="definition-language">Lua</span><span class="definition-title-label">mode7.world:setCeilingTilemap(tilemap)</span><a href="Lua-API.html#def-world-setCeilingTilemap" class="definition-permalink" permalink>#</a></div></div>
-                                        <div class="definition-header-right">
-                                            <a href="javascript:;" class="more-button" data-more="more-world-setCeilingTilemap"><svg class="icon icon--small" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-    <polyline points="5 9 12 16 19 9"></polyline>
-</svg></a>
-                                        </div>
-                                    </div>
-                                                                            <div class="definition-header-more" id="more-world-setCeilingTilemap">
-                                            <div class="definition-title"><span class="definition-language">C</span><span class="definition-title-label">void mode7->world->setCeilingTilemap(PDMode7_World *world, PDMode7_Tilemap *tilemap);</span><a href="C-API.html#def-world-setCeilingTilemap" class="definition-permalink" permalink>#</a></div>                                        </div>
-                                                                    </div>
-                                <div class="definition-content">
-                                                                                                                                                        <div class="definition-block definition-description last"><p>Sets a tilemap for the ceiling.</p></div>
-                                                                    </div>
-                            </div>
-                                                                                                            <div id="def-world-getCeilingTilemap" class="definition" definition>
-                                <div class="definition-header">
-                                    <div class="definition-header-primary">
-                                        <div class="definition-header-left"><div class="definition-title"><span class="definition-language">Lua</span><span class="definition-title-label">mode7.world:getCeilingTilemap() <span class="definition-return-type">mode7.tilemap</span></span><a href="Lua-API.html#def-world-getCeilingTilemap" class="definition-permalink" permalink>#</a></div></div>
-                                        <div class="definition-header-right">
-                                            <a href="javascript:;" class="more-button" data-more="more-world-getCeilingTilemap"><svg class="icon icon--small" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-    <polyline points="5 9 12 16 19 9"></polyline>
-</svg></a>
-                                        </div>
-                                    </div>
-                                                                            <div class="definition-header-more" id="more-world-getCeilingTilemap">
-                                            <div class="definition-title"><span class="definition-language">C</span><span class="definition-title-label">PDMode7_Tilemap* mode7->world->getCeilingTilemap(PDMode7_World *world);</span><a href="C-API.html#def-world-getCeilingTilemap" class="definition-permalink" permalink>#</a></div>                                        </div>
-                                                                    </div>
-                                <div class="definition-content">
-                                                                                                                                                        <div class="definition-block definition-description last"><p>Gets the ceiling tilemap.</p></div>
-                                                                    </div>
-                            </div>
-                                                                                                            <div id="def-world-planeColorAt" class="definition" definition>
-                                <div class="definition-header">
-                                    <div class="definition-header-primary">
-                                        <div class="definition-header-left"><div class="definition-title"><span class="definition-language">Lua</span><span class="definition-title-label">mode7.world:planeColorAt() <span class="definition-return-type">mode7.color</span></span><a href="Lua-API.html#def-world-planeColorAt" class="definition-permalink" permalink>#</a></div></div>
-                                        <div class="definition-header-right">
-                                            <a href="javascript:;" class="more-button" data-more="more-world-planeColorAt"><svg class="icon icon--small" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-    <polyline points="5 9 12 16 19 9"></polyline>
-</svg></a>
-                                        </div>
-                                    </div>
-                                                                            <div class="definition-header-more" id="more-world-planeColorAt">
-                                            <div class="definition-title"><span class="definition-language">C</span><span class="definition-title-label">PDMode7_Color mode7->world->planeColorAt(PDMode7_World *world, int x, int y);</span><a href="C-API.html#def-world-planeColorAt" class="definition-permalink" permalink>#</a></div>                                        </div>
-                                                                    </div>
-                                <div class="definition-content">
-                                                                                                                                                        <div class="definition-block definition-description last"><p>Gets the color of the plane at the specified point.</p></div>
-                                                                    </div>
-                            </div>
-                                                                                                            <div id="def-world-ceilingColorAt" class="definition" definition>
-                                <div class="definition-header">
-                                    <div class="definition-header-primary">
-                                        <div class="definition-header-left"><div class="definition-title"><span class="definition-language">Lua</span><span class="definition-title-label">mode7.world:ceilingColorAt() <span class="definition-return-type">mode7.color</span></span><a href="Lua-API.html#def-world-ceilingColorAt" class="definition-permalink" permalink>#</a></div></div>
-                                        <div class="definition-header-right">
-                                            <a href="javascript:;" class="more-button" data-more="more-world-ceilingColorAt"><svg class="icon icon--small" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-    <polyline points="5 9 12 16 19 9"></polyline>
-</svg></a>
-                                        </div>
-                                    </div>
-                                                                            <div class="definition-header-more" id="more-world-ceilingColorAt">
-                                            <div class="definition-title"><span class="definition-language">C</span><span class="definition-title-label">PDMode7_Color mode7->world->ceilingColorAt(PDMode7_World *world, int x, int y);</span><a href="C-API.html#def-world-ceilingColorAt" class="definition-permalink" permalink>#</a></div>                                        </div>
-                                                                    </div>
-                                <div class="definition-content">
-                                                                                                                                                        <div class="definition-block definition-description last"><p>Gets the color of the ceiling at the specified point.</p></div>
+                                                                                                                                                        <div class="definition-block definition-description last"><p>Returns the ceiling plane.</p></div>
                                                                     </div>
                             </div>
                                                                                                             <div id="def-world-worldToDisplayPoint" class="definition" definition>
@@ -681,6 +475,202 @@ widthOnDisplay = spriteWidth * multiplierX</pre></div>
                                                                     </div>
                                 <div class="definition-content">
                                                                                                                                                         <div class="definition-block definition-description last"><p>Size of the cell in the grid-based partitioning system. The grid is used to quickly determine visible sprites.</p></div>
+                                                                    </div>
+                            </div>
+                                            </div>
+                </section>
+                                                <section>
+                    <h2 id="section-plane">🛣️ Plane</h2>
+                    <div class="section-description"><p>A Plane is an interface that manages a world plane. World has a floor and a ceiling plane.</p><p>To enable the ceiling, you need to compile the library with the macro <b>PD_MODE7_CEILING 1</b></p><p>To enable the plane mask, you need to compile the library with the macro <b>PD_MODE7_PLANE_MASK 1</b></p></div>
+                    <div class="definitions">
+                                                                                                            <div id="def-plane-setBitmap" class="definition" definition>
+                                <div class="definition-header">
+                                    <div class="definition-header-primary">
+                                        <div class="definition-header-left"><div class="definition-title"><span class="definition-language">Lua</span><span class="definition-title-label">mode7.plane:setBitmap(bitmap)</span><a href="Lua-API.html#def-plane-setBitmap" class="definition-permalink" permalink>#</a></div></div>
+                                        <div class="definition-header-right">
+                                            <a href="javascript:;" class="more-button" data-more="more-plane-setBitmap"><svg class="icon icon--small" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <polyline points="5 9 12 16 19 9"></polyline>
+</svg></a>
+                                        </div>
+                                    </div>
+                                                                            <div class="definition-header-more" id="more-plane-setBitmap">
+                                            <div class="definition-title"><span class="definition-language">C</span><span class="definition-title-label">void mode7->plane->setBitmap(PDMode7_Plane *plane, PDMode7_Bitmap *bitmap);</span><a href="C-API.html#def-plane-setBitmap" class="definition-permalink" permalink>#</a></div>                                        </div>
+                                                                    </div>
+                                <div class="definition-content">
+                                                                                                                                                        <div class="definition-block definition-description"><p>Sets a bitmap for the plane.</p></div>
+                                                                                                                    <div class="definition-block definition-note last"><p>The bitmap is a grayscale image loaded with <a class="definition-link" href="#def-bitmap-loadPGM">bitmap.loadPGM(path)</a>.</p></div>
+                                                                    </div>
+                            </div>
+                                                                                                            <div id="def-plane-getBitmap" class="definition" definition>
+                                <div class="definition-header">
+                                    <div class="definition-header-primary">
+                                        <div class="definition-header-left"><div class="definition-title"><span class="definition-language">Lua</span><span class="definition-title-label">mode7.plane:getBitmap() <span class="definition-return-type">mode7.bitmap</span></span><a href="Lua-API.html#def-plane-getBitmap" class="definition-permalink" permalink>#</a></div></div>
+                                        <div class="definition-header-right">
+                                            <a href="javascript:;" class="more-button" data-more="more-plane-getBitmap"><svg class="icon icon--small" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <polyline points="5 9 12 16 19 9"></polyline>
+</svg></a>
+                                        </div>
+                                    </div>
+                                                                            <div class="definition-header-more" id="more-plane-getBitmap">
+                                            <div class="definition-title"><span class="definition-language">C</span><span class="definition-title-label">PDMode7_Bitmap* mode7->plane->getBitmap(PDMode7_Plane *plane);</span><a href="C-API.html#def-plane-getBitmap" class="definition-permalink" permalink>#</a></div>                                        </div>
+                                                                    </div>
+                                <div class="definition-content">
+                                                                                                                                                        <div class="definition-block definition-description last"><p>Returns the plane bitmap.</p></div>
+                                                                    </div>
+                            </div>
+                                                                                                            <div id="def-plane-setBitmapMask" class="definition" definition>
+                                <div class="definition-header">
+                                    <div class="definition-header-primary">
+                                        <div class="definition-header-left"><div class="definition-title"><span class="definition-language">Lua</span><span class="definition-title-label">mode7.plane:setBitmapMask(image)</span><a href="Lua-API.html#def-plane-setBitmapMask" class="definition-permalink" permalink>#</a></div></div>
+                                        <div class="definition-header-right">
+                                            <a href="javascript:;" class="more-button" data-more="more-plane-setBitmapMask"><svg class="icon icon--small" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <polyline points="5 9 12 16 19 9"></polyline>
+</svg></a>
+                                        </div>
+                                    </div>
+                                                                            <div class="definition-header-more" id="more-plane-setBitmapMask">
+                                            <div class="definition-title"><span class="definition-language">C</span><span class="definition-title-label">void mode7->plane->setBitmapMask(PDMode7_Plane *plane, LCDBitmap *bitmap);</span><a href="C-API.html#def-plane-setBitmapMask" class="definition-permalink" permalink>#</a></div>                                        </div>
+                                                                    </div>
+                                <div class="definition-content">
+                                                                                                                                                        <div class="definition-block definition-description"><p>Sets a bitmap mask for the plane. The mask is a mode7.image with the same resolution of the main bitmap.</p></div>
+                                                                                                                    <div class="definition-block definition-note last"><p>To get a completely transparent plane, call also <a class="definition-link" href="#def-plane-setFillColor">mode7.plane:setFillColor(color)</a> passing a color with alpha set to 0.</p></div>
+                                                                    </div>
+                            </div>
+                                                                                                            <div id="def-plane-getBitmapMask" class="definition" definition>
+                                <div class="definition-header">
+                                    <div class="definition-header-primary">
+                                        <div class="definition-header-left"><div class="definition-title"><span class="definition-language">Lua</span><span class="definition-title-label">mode7.plane:getBitmapMask() <span class="definition-return-type">mode7.image</span></span><a href="Lua-API.html#def-plane-getBitmapMask" class="definition-permalink" permalink>#</a></div></div>
+                                        <div class="definition-header-right">
+                                            <a href="javascript:;" class="more-button" data-more="more-plane-getBitmapMask"><svg class="icon icon--small" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <polyline points="5 9 12 16 19 9"></polyline>
+</svg></a>
+                                        </div>
+                                    </div>
+                                                                            <div class="definition-header-more" id="more-plane-getBitmapMask">
+                                            <div class="definition-title"><span class="definition-language">C</span><span class="definition-title-label">LCDBitmap* mode7->plane->getBitmapMask(PDMode7_Plane *plane);</span><a href="C-API.html#def-plane-getBitmapMask" class="definition-permalink" permalink>#</a></div>                                        </div>
+                                                                    </div>
+                                <div class="definition-content">
+                                                                                                                                                        <div class="definition-block definition-description last"><p>Returns the plane bitmap mask.</p></div>
+                                                                    </div>
+                            </div>
+                                                                                                            <div id="def-plane-setFillColor" class="definition" definition>
+                                <div class="definition-header">
+                                    <div class="definition-header-primary">
+                                        <div class="definition-header-left"><div class="definition-title"><span class="definition-language">Lua</span><span class="definition-title-label">mode7.plane:setFillColor(color)</span><a href="Lua-API.html#def-plane-setFillColor" class="definition-permalink" permalink>#</a></div></div>
+                                        <div class="definition-header-right">
+                                            <a href="javascript:;" class="more-button" data-more="more-plane-setFillColor"><svg class="icon icon--small" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <polyline points="5 9 12 16 19 9"></polyline>
+</svg></a>
+                                        </div>
+                                    </div>
+                                                                            <div class="definition-header-more" id="more-plane-setFillColor">
+                                            <div class="definition-title"><span class="definition-language">C</span><span class="definition-title-label">void mode7->plane->setFillColor(PDMode7_Plane *plane, PDMode7_Color color);</span><a href="C-API.html#def-plane-setFillColor" class="definition-permalink" permalink>#</a></div>                                        </div>
+                                                                    </div>
+                                <div class="definition-content">
+                                                                                                                                                        <div class="definition-block definition-description"><p>Sets the plane color to be used for the out-of-bounds space.</p></div>
+                                                                                                                    <div class="definition-block definition-note last"><p>Create the color with mode7.color.grayscale.new(gray, alpha)</p></div>
+                                                                    </div>
+                            </div>
+                                                                                                            <div id="def-plane-getFillColor" class="definition" definition>
+                                <div class="definition-header">
+                                    <div class="definition-header-primary">
+                                        <div class="definition-header-left"><div class="definition-title"><span class="definition-language">Lua</span><span class="definition-title-label">mode7.plane:getPlaneFillColor() <span class="definition-return-type">mode7.color</span></span><a href="Lua-API.html#def-plane-getFillColor" class="definition-permalink" permalink>#</a></div></div>
+                                        <div class="definition-header-right">
+                                            <a href="javascript:;" class="more-button" data-more="more-plane-getFillColor"><svg class="icon icon--small" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <polyline points="5 9 12 16 19 9"></polyline>
+</svg></a>
+                                        </div>
+                                    </div>
+                                                                            <div class="definition-header-more" id="more-plane-getFillColor">
+                                            <div class="definition-title"><span class="definition-language">C</span><span class="definition-title-label">PDMode7_Color mode7->plane->getFillColor(PDMode7_Plane *plane);</span><a href="C-API.html#def-plane-getFillColor" class="definition-permalink" permalink>#</a></div>                                        </div>
+                                                                    </div>
+                                <div class="definition-content">
+                                                                                                                                                        <div class="definition-block definition-description last"><p>Returns the plane color to be used for the out-of-bounds space.</p></div>
+                                                                    </div>
+                            </div>
+                                                                                                            <div id="def-plane-setTilemap" class="definition" definition>
+                                <div class="definition-header">
+                                    <div class="definition-header-primary">
+                                        <div class="definition-header-left"><div class="definition-title"><span class="definition-language">Lua</span><span class="definition-title-label">mode7.plane:setTilemap(tilemap)</span><a href="Lua-API.html#def-plane-setTilemap" class="definition-permalink" permalink>#</a></div></div>
+                                        <div class="definition-header-right">
+                                            <a href="javascript:;" class="more-button" data-more="more-plane-setTilemap"><svg class="icon icon--small" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <polyline points="5 9 12 16 19 9"></polyline>
+</svg></a>
+                                        </div>
+                                    </div>
+                                                                            <div class="definition-header-more" id="more-plane-setTilemap">
+                                            <div class="definition-title"><span class="definition-language">C</span><span class="definition-title-label">void mode7->plane->setTilemap(PDMode7_Plane *plane, PDMode7_Tilemap *tilemap);</span><a href="C-API.html#def-plane-setTilemap" class="definition-permalink" permalink>#</a></div>                                        </div>
+                                                                    </div>
+                                <div class="definition-content">
+                                                                                                                                                        <div class="definition-block definition-description last"><p>Sets a tilemap for the plane.</p></div>
+                                                                    </div>
+                            </div>
+                                                                                                            <div id="def-plane-getTilemap" class="definition" definition>
+                                <div class="definition-header">
+                                    <div class="definition-header-primary">
+                                        <div class="definition-header-left"><div class="definition-title"><span class="definition-language">Lua</span><span class="definition-title-label">mode7.plane:getTilemap() <span class="definition-return-type">mode7.tilemap</span></span><a href="Lua-API.html#def-plane-getTilemap" class="definition-permalink" permalink>#</a></div></div>
+                                        <div class="definition-header-right">
+                                            <a href="javascript:;" class="more-button" data-more="more-plane-getTilemap"><svg class="icon icon--small" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <polyline points="5 9 12 16 19 9"></polyline>
+</svg></a>
+                                        </div>
+                                    </div>
+                                                                            <div class="definition-header-more" id="more-plane-getTilemap">
+                                            <div class="definition-title"><span class="definition-language">C</span><span class="definition-title-label">PDMode7_Tilemap* mode7->plane->getTilemap(PDMode7_Plane *plane);</span><a href="C-API.html#def-plane-getTilemap" class="definition-permalink" permalink>#</a></div>                                        </div>
+                                                                    </div>
+                                <div class="definition-content">
+                                                                                                                                                        <div class="definition-block definition-description last"><p>Gets the plane tilemap.</p></div>
+                                                                    </div>
+                            </div>
+                                                                                                            <div id="def-plane-setOffset" class="definition" definition>
+                                <div class="definition-header">
+                                    <div class="definition-header-primary">
+                                        <div class="definition-header-left"><div class="definition-title"><span class="definition-language">Lua</span><span class="definition-title-label">mode7.plane:setOffset(offset)</span><a href="Lua-API.html#def-plane-setOffset" class="definition-permalink" permalink>#</a></div></div>
+                                        <div class="definition-header-right">
+                                            <a href="javascript:;" class="more-button" data-more="more-plane-setOffset"><svg class="icon icon--small" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <polyline points="5 9 12 16 19 9"></polyline>
+</svg></a>
+                                        </div>
+                                    </div>
+                                                                            <div class="definition-header-more" id="more-plane-setOffset">
+                                            <div class="definition-title"><span class="definition-language">C</span><span class="definition-title-label">void mode7->plane->setOffset(PDMode7_Plane *plane, int offset);</span><a href="C-API.html#def-plane-setOffset" class="definition-permalink" permalink>#</a></div>                                        </div>
+                                                                    </div>
+                                <div class="definition-content">
+                                                                                                                                                        <div class="definition-block definition-description last"><p>Sets the offset from the horizon, valid only for the ceiling.</p></div>
+                                                                    </div>
+                            </div>
+                                                                                                            <div id="def-plane-setOffset" class="definition" definition>
+                                <div class="definition-header">
+                                    <div class="definition-header-primary">
+                                        <div class="definition-header-left"><div class="definition-title"><span class="definition-language">Lua</span><span class="definition-title-label">mode7.plane:getOffset()</span><a href="Lua-API.html#def-plane-setOffset" class="definition-permalink" permalink>#</a></div></div>
+                                        <div class="definition-header-right">
+                                            <a href="javascript:;" class="more-button" data-more="more-plane-setOffset"><svg class="icon icon--small" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <polyline points="5 9 12 16 19 9"></polyline>
+</svg></a>
+                                        </div>
+                                    </div>
+                                                                            <div class="definition-header-more" id="more-plane-setOffset">
+                                            <div class="definition-title"><span class="definition-language">C</span><span class="definition-title-label">int mode7->plane->getOffset(PDMode7_Plane *plane);</span><a href="C-API.html#def-plane-setOffset" class="definition-permalink" permalink>#</a></div>                                        </div>
+                                                                    </div>
+                                <div class="definition-content">
+                                                                                                                                                        <div class="definition-block definition-description last"><p>Gets the offset from the horizon.</p></div>
+                                                                    </div>
+                            </div>
+                                                                                                            <div id="def-plane-colorAt" class="definition" definition>
+                                <div class="definition-header">
+                                    <div class="definition-header-primary">
+                                        <div class="definition-header-left"><div class="definition-title"><span class="definition-language">Lua</span><span class="definition-title-label">mode7.plane:colorAt() <span class="definition-return-type">mode7.color</span></span><a href="Lua-API.html#def-plane-colorAt" class="definition-permalink" permalink>#</a></div></div>
+                                        <div class="definition-header-right">
+                                            <a href="javascript:;" class="more-button" data-more="more-plane-colorAt"><svg class="icon icon--small" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <polyline points="5 9 12 16 19 9"></polyline>
+</svg></a>
+                                        </div>
+                                    </div>
+                                                                            <div class="definition-header-more" id="more-plane-colorAt">
+                                            <div class="definition-title"><span class="definition-language">C</span><span class="definition-title-label">PDMode7_Color mode7->plane->planeColorAt(PDMode7_Plane *plane, int x, int y);</span><a href="C-API.html#def-plane-colorAt" class="definition-permalink" permalink>#</a></div>                                        </div>
+                                                                    </div>
+                                <div class="definition-content">
+                                                                                                                                                        <div class="definition-block definition-description last"><p>Gets the color of the plane at the specified point.</p></div>
                                                                     </div>
                             </div>
                                             </div>
@@ -3534,7 +3524,7 @@ end frame-1
         </div>
     </div>
     <script type="text/javascript">
-                const sectionsData = [{"id":"setup","title":"Setup"},{"id":"world","title":"World"},{"id":"worldConfiguration","title":"World Configuration"},{"id":"display","title":"Display"},{"id":"background","title":"Background"},{"id":"bitmap","title":"Bitmap"},{"id":"bitmapLayer","title":"Bitmap Layer"},{"id":"shader","title":"Shader"},{"id":"tilemap","title":"Tilemap"},{"id":"pool","title":"Pool"},{"id":"camera","title":"Camera"},{"id":"sprite","title":"Sprite"},{"id":"spriteInstance","title":"Sprite Instance"},{"id":"spriteDataSource","title":"Sprite Data Source"},{"id":"primitives","title":"Primitives"},{"id":"performance-tips","title":"Performance tips"},{"id":"blender","title":"Blender"},{"id":"tools","title":"Tools"},{"id":"lua-autocomplete","title":"Lua autocomplete"}];
+                const sectionsData = [{"id":"setup","title":"Setup"},{"id":"world","title":"World"},{"id":"worldConfiguration","title":"World Configuration"},{"id":"plane","title":"Plane"},{"id":"display","title":"Display"},{"id":"background","title":"Background"},{"id":"bitmap","title":"Bitmap"},{"id":"bitmapLayer","title":"Bitmap Layer"},{"id":"shader","title":"Shader"},{"id":"tilemap","title":"Tilemap"},{"id":"pool","title":"Pool"},{"id":"camera","title":"Camera"},{"id":"sprite","title":"Sprite"},{"id":"spriteInstance","title":"Sprite Instance"},{"id":"spriteDataSource","title":"Sprite Data Source"},{"id":"primitives","title":"Primitives"},{"id":"performance-tips","title":"Performance tips"},{"id":"blender","title":"Blender"},{"id":"tools","title":"Tools"},{"id":"lua-autocomplete","title":"Lua autocomplete"}];
 
         class Application {
             constructor() {
