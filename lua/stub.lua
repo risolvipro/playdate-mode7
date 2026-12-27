@@ -10,6 +10,9 @@ mode7.world = {}
 ---@field gridCellSize integer
 mode7.world.configuration = {}
 
+---@class mode7.plane
+mode7.plane = {}
+
 ---@class mode7.display
 ---@field kScale1x1 integer 0
 ---@field kScale2x1 integer 1
@@ -85,31 +88,17 @@ function mode7.world._new(width, height, depth, gridCellSize) return mode7.world
 
 ---@param gray integer
 ---@param alpha integer
-function mode7.world:_setPlaneFillColor(gray, alpha) end
+function mode7.plane:_setFillColor(gray, alpha) end
 
 ---@return integer gray
 ---@return integer alpha
-function mode7.world:_getPlaneFillColor() return 0, 0 end
-
----@param gray integer
----@param alpha integer
-function mode7.world:_setCeilingFillColor(gray, alpha) end
-
----@return integer gray
----@return integer alpha
-function mode7.world:_getCeilingFillColor() return 0, 0 end
+function mode7.plane:_getFillColor() return 0, 0 end
 
 ---@param x integer
 ---@param y integer
 ---@return integer gray
 ---@return integer alpha
-function mode7.world:_planeColorAt(x, y) return 0, 0 end
-
----@param x integer
----@param y integer
----@return integer gray
----@return integer alpha
-function mode7.world:_ceilingColorAt(x, y) return 0, 0 end
+function mode7.plane:_colorAt(x, y) return 0, 0 end
 
 ---@param width integer
 ---@param height integer
@@ -163,53 +152,17 @@ function mode7.world:getSize() return 0, 0, 0 end
 ---@return mode7.display
 function mode7.world:getMainDisplay() return {} end
 
---- Sets a bitmap for the plane.
+--- Returns the floor plane.
 ---
---- https://risolvipro.github.io/playdate-mode7/Lua-API.html#def-world-setPlaneBitmap
----@param bitmap mode7.bitmap
-function mode7.world:setPlaneBitmap(bitmap) end
+--- https://risolvipro.github.io/playdate-mode7/Lua-API.html#def-world-getFloor
+---@return mode7.plane
+function mode7.world:getFloor() return {} end
 
---- Returns the plane bitmap.
+--- Returns the ceiling plane.
 ---
---- https://risolvipro.github.io/playdate-mode7/Lua-API.html#def-world-getPlaneBitmap
----@return mode7.bitmap
-function mode7.world:getPlaneBitmap() return {} end
-
---- Sets a bitmap for the ceiling.
----
---- https://risolvipro.github.io/playdate-mode7/Lua-API.html#def-world-setCeilingBitmap
----@param bitmap mode7.bitmap
-function mode7.world:setCeilingBitmap(bitmap) end
-
---- Returns the ceiling bitmap.
----
---- https://risolvipro.github.io/playdate-mode7/Lua-API.html#def-world-getCeilingBitmap
----@return mode7.bitmap
-function mode7.world:getCeilingBitmap() return {} end
-
---- Sets a tilemap for the plane.
----
---- https://risolvipro.github.io/playdate-mode7/Lua-API.html#def-world-setPlaneTilemap
----@param tilemap mode7.tilemap
-function mode7.world:setPlaneTilemap(tilemap) end
-
---- Gets the plane tilemap.
----
---- https://risolvipro.github.io/playdate-mode7/Lua-API.html#def-world-getPlaneTilemap
----@return mode7.tilemap
-function mode7.world:getPlaneTilemap() return {} end
-
---- Sets a tilemap for the ceiling.
----
---- https://risolvipro.github.io/playdate-mode7/Lua-API.html#def-world-setCeilingTilemap
----@param tilemap mode7.tilemap
-function mode7.world:setCeilingTilemap(tilemap) end
-
---- Gets the ceiling tilemap.
----
---- https://risolvipro.github.io/playdate-mode7/Lua-API.html#def-world-getCeilingTilemap
----@return mode7.tilemap
-function mode7.world:getCeilingTilemap() return {} end
+--- https://risolvipro.github.io/playdate-mode7/Lua-API.html#def-world-getCeiling
+---@return mode7.plane
+function mode7.world:getCeiling() return {} end
 
 --- Converts a world point to a display point. The z component of the returned value is 1 if the point is in front of the camera or -1 if the point is behind the camera.
 ---
@@ -301,6 +254,54 @@ function mode7.world:getSprites() return {} end
 ---@param display mode7.display?
 ---@return mode7.array
 function mode7.world:getVisibleSpriteInstances(display) return {} end
+
+--- Sets a bitmap for the plane.
+---
+--- https://risolvipro.github.io/playdate-mode7/Lua-API.html#def-plane-setBitmap
+---@param bitmap mode7.bitmap
+function mode7.plane:setBitmap(bitmap) end
+
+--- Returns the plane bitmap.
+---
+--- https://risolvipro.github.io/playdate-mode7/Lua-API.html#def-plane-getBitmap
+---@return mode7.bitmap
+function mode7.plane:getBitmap() return {} end
+
+--- Sets a bitmap mask for the plane. The mask is a mode7.image with the same resolution of the main bitmap.
+---
+--- https://risolvipro.github.io/playdate-mode7/Lua-API.html#def-plane-setBitmapMask
+---@param image mode7.image
+function mode7.plane:setBitmapMask(image) end
+
+--- Returns the plane bitmap mask.
+---
+--- https://risolvipro.github.io/playdate-mode7/Lua-API.html#def-plane-getBitmapMask
+---@return mode7.image
+function mode7.plane:getBitmapMask() return {} end
+
+--- Sets a tilemap for the plane.
+---
+--- https://risolvipro.github.io/playdate-mode7/Lua-API.html#def-plane-setTilemap
+---@param tilemap mode7.tilemap
+function mode7.plane:setTilemap(tilemap) end
+
+--- Gets the plane tilemap.
+---
+--- https://risolvipro.github.io/playdate-mode7/Lua-API.html#def-plane-getTilemap
+---@return mode7.tilemap
+function mode7.plane:getTilemap() return {} end
+
+--- Sets the offset from the horizon, valid only for the ceiling.
+---
+--- https://risolvipro.github.io/playdate-mode7/Lua-API.html#def-plane-setOffset
+---@param offset integer
+function mode7.plane:setOffset(offset) end
+
+--- Gets the offset from the horizon.
+---
+--- https://risolvipro.github.io/playdate-mode7/Lua-API.html#def-plane-setOffset
+---@return integer offset
+function mode7.plane:getOffset() return 0 end
 
 --- Creates a new display with the given rect.
 ---

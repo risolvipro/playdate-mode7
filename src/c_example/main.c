@@ -70,10 +70,11 @@ PDMode7_World *newWorld(void)
     configuration.depth = 2048;
     
     world = mode7->world->newWorld(configuration);
+    PDMode7_Plane *floor = mode7->world->getFloor(world);
     
     /*
     tilemap = mode7->world->newTilemap(world, 64, 64);
-    mode7->world->setPlaneTilemap(world, tilemap);
+    mode7->plane->setTilemap(plane, tilemap);
     
     tileBitmap = mode7->bitmap->loadPGM("images/tile.pgm");
     mode7->tilemap->setBitmapAtRange(tilemap, tileBitmap, 0, 0, -1, -1);
@@ -84,11 +85,28 @@ PDMode7_World *newWorld(void)
     
     PDMode7_Bitmap *tileBitmap1 = mode7->bitmap->loadPGM("images/tile1.pgm");
     mode7->tilemap->setBitmapAtIndexes(tilemap, tileBitmap1, indexes, 2);
-     */
+    */
     
     bitmap = mode7->bitmap->loadPGM("images/track-0.pgm");
-    mode7->world->setPlaneBitmap(world, bitmap);
-    mode7->world->setPlaneFillColor(world, mode7->color->newGrayscaleColor(60, 255));
+    
+    mode7->plane->setBitmap(floor, bitmap);
+    mode7->plane->setFillColor(floor, mode7->color->newGrayscaleColor(60, 255));
+    
+    /*
+    PDMode7_Plane *ceiling = mode7->world->getCeiling(world);
+    
+    tilemap = mode7->world->newTilemap(world, 512, 256);
+    mode7->plane->setTilemap(ceiling, tilemap);
+    
+    tileBitmap = mode7->bitmap->loadPGM("images/sky.pgm");
+    mode7->tilemap->setBitmapAtRange(tilemap, tileBitmap, 0, 0, -1, -1);
+    */
+    
+    //mode7->plane->setBitmap(ceiling, skyBitmap);
+    //mode7->plane->setOffset(ceiling, 20);
+    
+    //LCDBitmap *bitmapMask = playdate->graphics->loadBitmap("images/track-0-mask", NULL);
+    //mode7->plane->setBitmapMask(floor, bitmapMask);
 
     PDMode7_Display *display = mode7->world->getMainDisplay(world);
     PDMode7_Camera *camera = mode7->display->getCamera(display);
@@ -97,10 +115,12 @@ PDMode7_World *newWorld(void)
     //mode7->display->setOrientation(display, kMode7DisplayOrientationPortrait);
     //mode7->camera->setFOV(camera, M_PI_2 / 2);
     
-    //PDMode7_LinearShader *shader = mode7->shader->linear->newLinear();
-    //mode7->shader->linear->setMinimumDistance(shader, 40);
-    //mode7->shader->linear->setMaximumDistance(shader, 200);
-    //mode7->display->setPlaneShader(display, shader);
+    /*
+    PDMode7_LinearShader *shader = mode7->shader->linear->newLinear();
+    mode7->shader->linear->setMinimumDistance(shader, 40);
+    mode7->shader->linear->setMaximumDistance(shader, 200);
+    mode7->display->setFloorShader(display, (PDMode7_Shader*)shader);
+    */
     
     backgroundImage = playdate->graphics->loadBitmap("images/background", NULL);
 

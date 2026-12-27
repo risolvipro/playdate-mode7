@@ -79,6 +79,20 @@ typedef struct {
     PDMode7_Sprite *sprite;
 } _PDMode7_LuaSpriteDataSource;
 
+//
+// PDMode7_LCDBitmap is a wrapper of LCDBitmap
+// used to store the original data pointer
+//
+typedef struct PDMode7_LCDBitmap {
+    LCDBitmap *bitmap;
+    _PDMode7_LuaBitmap *luaBitmap;
+    int width;
+    int height;
+    int rowbytes;
+    uint8_t *data;
+    uint8_t *mask;
+} PDMode7_LCDBitmap;
+
 typedef struct PDMode7_SpriteDataSource {
     PDMode7_SpriteInstance *instance;
     int minimumWidth;
@@ -182,6 +196,7 @@ typedef struct PDMode7_Tilemap {
     PDMode7_Tile *tiles;
     PDMode7_Bitmap *fillBitmap;
     uint8_t fillBitmapScale_log;
+    int hasMask;
     LuaUDObject *luaRef;
 } PDMode7_Tilemap;
 
@@ -195,12 +210,6 @@ typedef struct PDMode7_Background {
     PDMode7_Display *display;
 } PDMode7_Background;
 
-typedef struct PDMode7_Plane {
-    PDMode7_Bitmap *bitmap;
-    PDMode7_Color fillColor;
-    PDMode7_Tilemap *tilemap;
-} PDMode7_Plane;
-
 typedef struct PDMode7_World {
     int width;
     int height;
@@ -209,11 +218,20 @@ typedef struct PDMode7_World {
     PDMode7_Display* displays[MODE7_MAX_DISPLAYS];
     int numberOfDisplays;
     PDMode7_Camera *mainCamera;
-    PDMode7_Plane plane;
-    PDMode7_Plane ceiling;
+    PDMode7_Plane *plane;
+    PDMode7_Plane *ceiling;
     _PDMode7_Array *sprites;
     _PDMode7_Grid *grid;
 } PDMode7_World;
+
+typedef struct PDMode7_Plane {
+    PDMode7_World *world;
+    PDMode7_Bitmap *bitmap;
+    PDMode7_Color fillColor;
+    PDMode7_Tilemap *tilemap;
+    PDMode7_LCDBitmap bitmapMask;
+    int offset;
+} PDMode7_Plane;
 
 typedef struct PDMode7_Camera {
     float angle;
@@ -237,9 +255,9 @@ typedef struct PDMode7_Display {
     PDMode7_DisplayScale scale;
     _PDMode7_Array *visibleInstances;
     PDMode7_Background *background;
-    PDMode7_Shader *planeShader;
+    PDMode7_Shader *floorShader;
     PDMode7_Shader *ceilingShader;
-    uint8_t isManaged;
+    int isManaged;
     LuaUDObject *luaRef;
 } PDMode7_Display;
 
@@ -268,8 +286,8 @@ typedef struct PDMode7_Bitmap {
     int height;
     PDMode7_Bitmap *mask;
     _PDMode7_Array *layers;
-    uint8_t isManaged;
-    uint8_t freeData;
+    int isManaged;
+    int freeData;
     LuaUDObject *luaRef;
 } PDMode7_Bitmap;
 
@@ -410,7 +428,7 @@ static inline int mode7_max(const int a, const int b)
 }
 
 static PDMode7_WorldConfiguration defaultWorldConfiguration(void);
-static PDMode7_Plane newPlane(void);
+static PDMode7_Plane* newPlane(PDMode7_World *world);
 static PDMode7_Camera* newCamera(void);
 static PDMode7_Display* newDisplay(int x, int y, int width, int height);
 static void displaySetRect(PDMode7_Display *display, int x, int y, int width, int height);
@@ -434,12 +452,12 @@ static int displayGetHorizon(PDMode7_Display *display);
 static PDMode7_Vec3 displayToPlanePoint(PDMode7_Display *display, int displayX, int displayY, _PDMode7_Parameters *p);
 static PDMode7_Vec3 worldToDisplayPoint(PDMode7_Display *display, PDMode7_Vec3 point, _PDMode7_Parameters *p);
 static PDMode7_Vec3 displayMultiplierForScanlineAt(PDMode7_Display *display, PDMode7_Vec3 point, _PDMode7_Parameters *p);
-static inline uint8_t planeColorAt(PDMode7_World *world, PDMode7_Plane *plane, int x, int y);
-static inline void worldSetColor(uint8_t color, PDMode7_DisplayScale displayScale, uint8_t *ptr, int rowbytes, _PDMode7_DitherPattern ditherPattern, int bit, int y, int dy);
+static inline PDMode7_Color planeColorAt(PDMode7_Plane *plane, int x, int y);
+static inline void worldSetColor(PDMode7_Color color, PDMode7_DisplayScale displayScale, uint8_t *ptr, int rowbytes, _PDMode7_DitherPattern p, int bit, int y, int dy);
 #if PD_MODE7_SHADER
 static void shaderPrepare(PDMode7_Shader *pShader, PDMode7_Display *display, _PDMode7_Parameters *p);
 static void shaderPrepareRow(PDMode7_Shader *pShader, PDMode7_Display *display, int y, _PDMode7_Parameters *p);
-static inline void shaderApply(PDMode7_Shader *shader, uint8_t *color, PDMode7_Vec3 point, _PDMode7_Parameters *p);
+static inline void shaderApply(PDMode7_Shader *shader, PDMode7_Color *color, PDMode7_Vec3 point, _PDMode7_Parameters *p);
 static int shaderSpriteIsVisible(PDMode7_Shader *shader, PDMode7_Sprite *sprite, float distance, _PDMode7_Parameters *p);
 #endif
 static float distanceAtScanline(int y, PDMode7_Display *display, _PDMode7_Parameters *p);
@@ -462,6 +480,8 @@ static float roundToIncrement(float number, unsigned int multiple);
 static PDMode7_Vec3 vec3_subtract(PDMode7_Vec3 v1, PDMode7_Vec3 v2);
 static float vec3_dot(PDMode7_Vec3 v1, PDMode7_Vec3 v2);
 static inline PDMode7_Color newGrayscaleColor(uint8_t gray, uint8_t alpha);
+static inline PDMode7_LCDBitmap newLCDBitmapWrapper(void);
+static PDMode7_LCDBitmap newLCDBitmapWrapperFrom(LCDBitmap *bitmap, _PDMode7_LuaBitmap *luaBitmap);
 static _PDMode7_Grid* newGrid(float width, float height, float depth, int cellSize);
 static void gridRemoveSprite(_PDMode7_Grid *grid, PDMode7_Sprite *sprite);
 static void gridUpdateSprite(_PDMode7_Grid *grid, PDMode7_Sprite *sprite);
@@ -475,7 +495,6 @@ static void _removeBitmapLayer(PDMode7_BitmapLayer *layer, int restore);
 static void removeBitmapLayer(PDMode7_BitmapLayer *layer);
 static inline float radialShaderProgress(PDMode7_RadialShader *radial, float x, float y);
 static inline float linearShaderProgress(PDMode7_LinearShader *linear, float distance);
-static void releaseTilemap(PDMode7_Tilemap *tilemap);
 static _PDMode7_GCRef* GC_retain(LuaUDObject *luaRef);
 static void GC_release(LuaUDObject *luaRef);
 static _PDMode7_Callback* newCallback_c(void *function);
@@ -507,8 +526,8 @@ static PDMode7_World* worldWithConfiguration(PDMode7_WorldConfiguration configur
     world->mainCamera = newCamera();
     world->mainCamera->isManaged = 1;
     
-    world->plane = newPlane();
-    world->ceiling = newPlane();
+    world->plane = newPlane(world);
+    world->ceiling = newPlane(world);
     
     world->sprites = newArray();
     world->numberOfDisplays = 0;
@@ -615,13 +634,16 @@ static _PDMode7_Parameters worldGetParameters(PDMode7_Display *display)
     };
 }
 
-static PDMode7_Plane newPlane(void)
+static PDMode7_Plane* newPlane(PDMode7_World *world)
 {
-    return (PDMode7_Plane){
-        .bitmap = NULL,
-        .fillColor = newGrayscaleColor(255, 255),
-        .tilemap = NULL
-    };
+    PDMode7_Plane *plane = playdate->system->realloc(NULL, sizeof(PDMode7_Plane));
+    plane->world = world;
+    plane->bitmap = NULL;
+    plane->fillColor = newGrayscaleColor(255, 255);
+    plane->tilemap = NULL;
+    plane->bitmapMask = newLCDBitmapWrapper();
+    plane->offset = 0;
+    return plane;
 }
 
 static void worldUpdateDisplay(PDMode7_World *world, PDMode7_Display *display)
@@ -660,7 +682,7 @@ static void worldUpdateDisplay(PDMode7_World *world, PDMode7_Display *display)
 #if PD_MODE7_SHADER
             if(visible && instance->visibilityMode == kMode7SpriteVisibilityModeShader)
             {
-                visible = shaderSpriteIsVisible(display->planeShader, sprite, distance, &parameters);
+                visible = shaderSpriteIsVisible(display->floorShader, sprite, distance, &parameters);
             }
 #endif
             if(visible)
@@ -686,7 +708,7 @@ static void worldUpdateDisplay(PDMode7_World *world, PDMode7_Display *display)
                 int preferredHeight = roundf(multiplier.y * spriteHeight);
                 
                 int hasMaximumWidth = (dataSource->maximumWidth > 0);
-
+                
                 if(preferredWidth >= dataSource->minimumWidth && (!hasMaximumWidth || preferredWidth <= dataSource->maximumWidth))
                 {
                     int finalWidth = preferredWidth;
@@ -883,8 +905,13 @@ static void drawBackground(PDMode7_Display *display, _PDMode7_Parameters *parame
     displayGetFramebuffer(display, &target, NULL, NULL);
     
     playdate->graphics->pushContext(target);
-    playdate->graphics->setClipRect(display->rect.x, display->rect.y, display->rect.width, parameters->horizon);
-
+    
+    int planeHasMask = (display->world->plane->bitmapMask.bitmap || (display->world->plane->tilemap && display->world->plane->tilemap->hasMask));
+    if(!planeHasMask)
+    {
+        playdate->graphics->setClipRect(display->rect.x, display->rect.y, display->rect.width, parameters->horizon);
+    }
+    
     playdate->graphics->drawBitmap(background->bitmap, display->rect.x + offset.x, offset.y, kBitmapUnflipped);
     
     if(offset.x > 0)
@@ -911,6 +938,12 @@ static void drawPlane(PDMode7_World *world, PDMode7_Display *display, _PDMode7_P
     // Set the framebuffer initial offset
     int startY = display->rect.y + parameters->horizon;
     uint8_t *frameStart = framebuffer + startY * rowbytes + display->rect.x / 8;
+    
+#if PD_MODE7_CEILING
+    int ceilingOffset = mode7_max(0, mode7_min(world->ceiling->offset, parameters->horizon));
+    uint8_t *ceilingFrameStart = framebuffer + (startY - ceilingOffset) * rowbytes + display->rect.x / 8;
+#endif
+    
     int frameY = 0;
 
     int xStep; int yStep;
@@ -930,7 +963,9 @@ static void drawPlane(PDMode7_World *world, PDMode7_Display *display, _PDMode7_P
     {
         int relativeY = parameters->horizon + y;
         int absoluteY = display->rect.y + relativeY;
-        
+#if PD_MODE7_CEILING
+        int ceilingAbsoluteY = display->rect.y + parameters->horizon - y - ceilingOffset;
+#endif
         // Left point for the scanline
         PDMode7_Vec3 leftPoint = displayToPlanePoint(display, 0, relativeY, parameters);
         leftPoint.x *= parameters->worldScaleInv;
@@ -958,7 +993,7 @@ static void drawPlane(PDMode7_World *world, PDMode7_Display *display, _PDMode7_P
         }
         
 #if PD_MODE7_CEILING
-        int ceilingRelativeY = parameters->horizon - y;
+        int ceilingRelativeY = parameters->horizon - ceilingOffset - y;
         PDMode7_DisplayScale ceilingScale = display->scale;
         if((ceilingRelativeY - yStep) < 0)
         {
@@ -966,7 +1001,7 @@ static void drawPlane(PDMode7_World *world, PDMode7_Display *display, _PDMode7_P
         }
 #endif
 #if PD_MODE7_SHADER
-        shaderPrepareRow(display->planeShader, display, y, parameters);
+        shaderPrepareRow(display->floorShader, display, y, parameters);
 #if PD_MODE7_CEILING
         shaderPrepareRow(display->ceilingShader, display, y, parameters);
 #endif
@@ -977,20 +1012,20 @@ static void drawPlane(PDMode7_World *world, PDMode7_Display *display, _PDMode7_P
             int mapX = floorf(leftPoint.x);
             int mapY = floorf(leftPoint.y);
             
-            uint8_t color = planeColorAt(world, &world->plane, mapX, mapY);
+            PDMode7_Color color = planeColorAt(world->plane, mapX, mapY);
 #if PD_MODE7_SHADER
-            shaderApply(display->planeShader, &color, leftPoint, parameters);
+            shaderApply(display->floorShader, &color, leftPoint, parameters);
 #endif
             worldSetColor(color, planeScale, frameStart + frameY + frameX, rowbytes, ditherPattern, bitPosition, absoluteY, 1);
             
 #if PD_MODE7_CEILING
-            if((world->ceiling.bitmap || world->ceiling.tilemap) && ceilingRelativeY > 0)
+            if((world->ceiling->bitmap || world->ceiling->tilemap) && ceilingRelativeY > 0)
             {
-                uint8_t ceilingColor = planeColorAt(world, &world->ceiling, mapX, mapY);
+                PDMode7_Color ceilingColor = planeColorAt(world->ceiling, mapX, mapY);
 #if PD_MODE7_SHADER
                 shaderApply(display->ceilingShader, &ceilingColor, leftPoint, parameters);
 #endif
-                worldSetColor(ceilingColor, ceilingScale, frameStart - frameY - rowbytes + frameX, -rowbytes, ditherPattern, bitPosition, absoluteY - 1, -1);
+                worldSetColor(ceilingColor, ceilingScale, ceilingFrameStart - frameY - rowbytes + frameX, -rowbytes, ditherPattern, bitPosition, ceilingAbsoluteY - 1, -1);
             }
 #endif
             // Advance the point by the step
@@ -1087,7 +1122,7 @@ static void worldDraw(PDMode7_World *pWorld, PDMode7_Display *display)
     }
     
 #if PD_MODE7_SHADER
-    shaderPrepare(display->planeShader, display, &parameters);
+    shaderPrepare(display->floorShader, display, &parameters);
 #if PD_MODE7_CEILING
     shaderPrepare(display->ceilingShader, display, &parameters);
 #endif
@@ -1155,11 +1190,12 @@ static void worldDraw(PDMode7_World *pWorld, PDMode7_Display *display)
     }
 }
 
-static inline uint8_t planeColorAt(PDMode7_World *world, PDMode7_Plane *plane, int x, int y)
+static inline PDMode7_Color planeColorAt(PDMode7_Plane *plane, int x, int y)
 {
+    PDMode7_World *world = plane->world;
 #if PD_MODE7_TILEMAP
     PDMode7_Tilemap *tilemap = plane->tilemap;
-    PDMode7_Bitmap *bitmap = plane->bitmap;
+    
     if(tilemap)
     {
         if(x >= 0 && y >= 0 && x < world->width && y < world->height)
@@ -1174,7 +1210,19 @@ static inline uint8_t planeColorAt(PDMode7_World *world, PDMode7_Plane *plane, i
             
             if(tile->bitmap)
             {
-                return tile->bitmap->data[tileY * tile->bitmap->width + tileX];
+    #if PD_MODE7_PLANE_MASK
+                uint8_t color = tile->bitmap->data[tileY * tile->bitmap->width + tileX];
+                uint8_t alpha = 255;
+                if(tile->bitmap->mask){
+                    alpha = tile->bitmap->data[tileY * tile->bitmap->width + tileX];
+                }
+                if(alpha <= 127){
+                    return plane->fillColor;
+                }
+                return newGrayscaleColor(color, alpha);
+    #else
+                return newGrayscaleColor(tile->bitmap->data[tileY * tile->bitmap->width + tileX], 255);
+    #endif
             }
         }
         else if(tilemap->fillBitmap)
@@ -1182,26 +1230,60 @@ static inline uint8_t planeColorAt(PDMode7_World *world, PDMode7_Plane *plane, i
             int tileX = (x & (tilemap->tileWidth - 1)) >> tilemap->fillBitmapScale_log;
             int tileY = (y & (tilemap->tileHeight - 1)) >> tilemap->fillBitmapScale_log;
             
-            return tilemap->fillBitmap->data[tileY * tilemap->fillBitmap->width + tileX];
+    #if PD_MODE7_PLANE_MASK
+            uint8_t color = tilemap->fillBitmap->data[tileY * tilemap->fillBitmap->width + tileX];
+            uint8_t alpha = 255;
+            if(tilemap->fillBitmap->mask){
+                alpha = tilemap->fillBitmap->mask->data[tileY * tilemap->fillBitmap->mask->width + tileX];
+            }
+            if(alpha <= 127){
+                return plane->fillColor;
+            }
+            return newGrayscaleColor(color, alpha);
+    #else
+            return newGrayscaleColor(tilemap->fillBitmap->data[tileY * tilemap->fillBitmap->width + tileX], 255);
+    #endif
         }
-    }
-    else if(bitmap && x >= 0 && x < bitmap->width && y >= 0 && y < bitmap->height)
-    {
-        return bitmap->data[bitmap->width * y + x];
-    }
-#else
-    PDMode7_Bitmap *bitmap = plane->bitmap;
-    if(bitmap && x >= 0 && x < bitmap->width && y >= 0 && y < bitmap->height)
-    {
-        return bitmap->data[bitmap->width * y + x];
+        
+        return plane->fillColor;
     }
 #endif
-    return plane->fillColor.gray;
+    PDMode7_Bitmap *bitmap = plane->bitmap;
+    
+    if(bitmap && x >= 0 && x < bitmap->width && y >= 0 && y < bitmap->height)
+    {
+#if PD_MODE7_PLANE_MASK
+        uint8_t color = bitmap->data[bitmap->width * y + x];
+        
+        uint8_t alpha = 255;
+        PDMode7_LCDBitmap *bitmapMask = &world->plane->bitmapMask;
+        if(bitmapMask->bitmap && bitmapMask->data){
+            int dataIndex = y * bitmapMask->rowbytes + (unsigned int)x / 8;
+            uint8_t maskColor = (bitmapMask->data[dataIndex] & (1 << (7 - (unsigned int)x % 8)));
+            alpha = (maskColor == 0) ? 0 : 255;
+        }
+        if(alpha <= 127){
+            return plane->fillColor;
+        }
+        
+        return newGrayscaleColor(color, alpha);
+#else
+        return newGrayscaleColor(bitmap->data[bitmap->width * y + x], 255);
+#endif
+    }
+    
+    return plane->fillColor;
 }
 
-static inline void worldSetColor(uint8_t color, PDMode7_DisplayScale displayScale, uint8_t *ptr, int rowbytes, _PDMode7_DitherPattern p, int bit, int y, int dy)
+static inline void worldSetColor(PDMode7_Color color, PDMode7_DisplayScale displayScale, uint8_t *ptr, int rowbytes, _PDMode7_DitherPattern p, int bit, int y, int dy)
 {
-    uint8_t patternIndex = (color * p.len) >> 8;
+#if PD_MODE7_PLANE_MASK
+    if(color.alpha <= 127)
+    {
+        return;
+    }
+#endif
+    uint8_t patternIndex = (color.gray * p.len) >> 8;
     
     switch(displayScale)
     {
@@ -1366,7 +1448,7 @@ static void shaderPrepareRow(PDMode7_Shader *shader, PDMode7_Display *display, i
     }
 }
 
-static inline void shaderApply(PDMode7_Shader *shader, uint8_t *color, PDMode7_Vec3 point, _PDMode7_Parameters *p)
+static inline void shaderApply(PDMode7_Shader *shader, PDMode7_Color *color, PDMode7_Vec3 point, _PDMode7_Parameters *p)
 {
     if(!shader)
     {
@@ -1380,8 +1462,8 @@ static inline void shaderApply(PDMode7_Shader *shader, uint8_t *color, PDMode7_V
             PDMode7_LinearShader *linear = shader->object;
             
             uint8_t alpha = linear->alpha;
-            unsigned int compositeColor = linear->color.gray * alpha + *color * (255 - alpha) + 127;
-            *color = compositeColor / 255;
+            unsigned int compositeColor = linear->color.gray * alpha + color->gray * (255 - alpha) + 127;
+            color->gray = compositeColor / 255;
             
             break;
         }
@@ -1399,8 +1481,8 @@ static inline void shaderApply(PDMode7_Shader *shader, uint8_t *color, PDMode7_V
                 progress = 1 - progress;
             }
             uint8_t alpha = roundf(progress * radial->color.alpha);
-            unsigned int compositeColor = radial->color.gray * alpha + *color * (255 - alpha) + 127;
-            *color = compositeColor / 255;
+            unsigned int compositeColor = radial->color.gray * alpha + color->gray * (255 - alpha) + 127;
+            color->gray = compositeColor / 255;
             break;
         }
         default:
@@ -1690,7 +1772,7 @@ static PDMode7_Vec3 worldGetSize(PDMode7_World *world)
 
 static float worldGetScale(PDMode7_World *world)
 {
-    PDMode7_Bitmap *bitmap = world->plane.bitmap;
+    PDMode7_Bitmap *bitmap = world->plane->bitmap;
     if(bitmap && bitmap->width != 0)
     {
         return (float)world->width / bitmap->width;
@@ -1700,7 +1782,7 @@ static float worldGetScale(PDMode7_World *world)
 
 static float worldGetScaleInv(PDMode7_World *world)
 {
-    PDMode7_Bitmap *bitmap = world->plane.bitmap;
+    PDMode7_Bitmap *bitmap = world->plane->bitmap;
     if(bitmap && world->width != 0)
     {
         return (float)bitmap->width / world->width;
@@ -1718,25 +1800,25 @@ static PDMode7_Camera* worldGetMainCamera(PDMode7_World *world)
     return world->mainCamera;
 }
 
-static PDMode7_Color planeColorAt_public(PDMode7_World *world, PDMode7_Plane *plane, int x, int y)
+static PDMode7_Plane* worldGetFloor(PDMode7_World *world)
 {
+    return world->plane;
+}
+
+static PDMode7_Plane* worldGetCeiling(PDMode7_World *world)
+{
+    return world->ceiling;
+}
+
+static PDMode7_Color planeColorAt_public(PDMode7_Plane *plane, int x, int y)
+{
+    PDMode7_World *world = plane->world;
     float scaleInv = worldGetScaleInv(world);
     
     x = floorf(x * scaleInv);
     y = floorf(y * scaleInv);
     
-    uint8_t color = planeColorAt(world, plane, x, y);
-    return newGrayscaleColor(color, 255);
-}
-
-static PDMode7_Color worldPlaneColorAt(PDMode7_World *world, int x, int y)
-{
-    return planeColorAt_public(world, &world->plane, x, y);
-}
-
-static PDMode7_Color worldCeilingColorAt(PDMode7_World *world, int x, int y)
-{
-    return planeColorAt_public(world, &world->ceiling, x, y);
+    return planeColorAt(plane, x, y);
 }
 
 static void setPlaneTilemap_generic(PDMode7_Plane *plane, PDMode7_Tilemap *tilemap)
@@ -1771,76 +1853,93 @@ static void setPlaneBitmap_generic(PDMode7_Plane *plane, PDMode7_Bitmap *bitmap)
     plane->bitmap = bitmap;
 }
 
-static PDMode7_Bitmap* getPlaneBitmap(PDMode7_World *world)
+static void setPlaneBitmapMask_generic(PDMode7_Plane *plane, LCDBitmap *bitmap, _PDMode7_LuaBitmap *luaBitmap)
 {
-    return world->plane.bitmap;
+    _PDMode7_LuaBitmap *currentLuaBitmap = plane->bitmapMask.luaBitmap;
+    if(luaBitmap)
+    {
+        GC_retain(luaBitmap->luaRef);
+    }
+    if(currentLuaBitmap)
+    {
+        GC_release(currentLuaBitmap->luaRef);
+    }
+    
+    plane->bitmapMask = newLCDBitmapWrapperFrom(bitmap, luaBitmap);
 }
 
-static void setPlaneBitmap(PDMode7_World *world, PDMode7_Bitmap *bitmap)
+static PDMode7_Bitmap* planeGetBitmap(PDMode7_Plane *plane)
 {
-    setPlaneBitmap_generic(&world->plane, bitmap);
+    return plane->bitmap;
 }
 
-static void setPlaneFillColor(PDMode7_World *world, PDMode7_Color color)
+static void planeSetBitmap(PDMode7_Plane *plane, PDMode7_Bitmap *bitmap)
 {
-    world->plane.fillColor = color;
+    setPlaneBitmap_generic(plane, bitmap);
 }
 
-static PDMode7_Color getPlaneFillColor(PDMode7_World *world)
+static LCDBitmap* planeGetBitmapMask(PDMode7_Plane *plane)
 {
-    return world->plane.fillColor;
+    return plane->bitmapMask.bitmap;
 }
 
-static PDMode7_Bitmap* getCeilingBitmap(PDMode7_World *world)
+static _PDMode7_LuaBitmap* getPlaneLuaBitmapMask(PDMode7_Plane *plane)
 {
-    return world->ceiling.bitmap;
+    return plane->bitmapMask.luaBitmap;
 }
 
-static void setCeilingBitmap(PDMode7_World *world, PDMode7_Bitmap *bitmap)
+static void planeSetBitmapMask_public(PDMode7_Plane *plane, LCDBitmap *bitmap)
 {
-    setPlaneBitmap_generic(&world->ceiling, bitmap);
+    setPlaneBitmapMask_generic(plane, bitmap, NULL);
 }
 
-static void setCeilingFillColor(PDMode7_World *world, PDMode7_Color color)
+static void planeSetFillColor(PDMode7_Plane *plane, PDMode7_Color color)
 {
-    world->ceiling.fillColor = color;
+    plane->fillColor = color;
 }
 
-static PDMode7_Color getCeilingFillColor(PDMode7_World *world)
+static PDMode7_Color planeGetFillColor(PDMode7_Plane *plane)
 {
-    return world->ceiling.fillColor;
+    return plane->fillColor;
 }
 
-static void setPlaneTilemap(PDMode7_World *world, PDMode7_Tilemap *tilemap)
+static void planeSetTilemap(PDMode7_Plane *plane, PDMode7_Tilemap *tilemap)
 {
-    setPlaneTilemap_generic(&world->plane, tilemap);
+    setPlaneTilemap_generic(plane, tilemap);
 }
 
-static PDMode7_Tilemap* getPlaneTilemap(PDMode7_World *world)
+static PDMode7_Tilemap* planeGetTilemap(PDMode7_Plane *plane)
 {
-    return world->plane.tilemap;
+    return plane->tilemap;
 }
 
-static void setCeilingTilemap(PDMode7_World *world, PDMode7_Tilemap *tilemap)
+static void planeSetOffset(PDMode7_Plane *plane, int offset)
 {
-    setPlaneTilemap_generic(&world->ceiling, tilemap);
+    plane->offset = offset;
 }
 
-static PDMode7_Tilemap* getCeilingTilemap(PDMode7_World *world)
+static int planeGetOffset(PDMode7_Plane *plane)
 {
-    return world->ceiling.tilemap;
+    return plane->offset;
 }
 
-static void releasePlane(PDMode7_Plane *plane)
+
+static void freePlane(PDMode7_Plane *plane)
 {
     if(plane->bitmap)
     {
         releaseBitmap(plane->bitmap);
     }
+    if(plane->bitmapMask.luaBitmap && plane->bitmapMask.luaBitmap->luaRef)
+    {
+        GC_release(plane->bitmapMask.luaBitmap->luaRef);
+    }
     if(plane->tilemap && plane->tilemap->luaRef)
     {
         GC_release(plane->tilemap->luaRef);
     }
+    
+    playdate->system->realloc(plane, 0);
 }
 
 static void freeWorld(PDMode7_World *world)
@@ -1860,8 +1959,8 @@ static void freeWorld(PDMode7_World *world)
     freeGrid(world->grid);
     freeArray(world->sprites);
     
-    releasePlane(&world->plane);
-    releasePlane(&world->ceiling);
+    freePlane(world->plane);
+    freePlane(world->ceiling);
 
     if(world->mainCamera)
     {
@@ -1901,7 +2000,7 @@ static PDMode7_Display* newDisplay(int x, int y, int width, int height)
     display->secondaryFramebuffer = NULL;
     
     display->visibleInstances = newArray();
-    display->planeShader = NULL;
+    display->floorShader = NULL;
     display->ceilingShader = NULL;
 
     displaySetRect(display, x, y, width, height);
@@ -1973,22 +2072,22 @@ static PDMode7_Background* displayGetBackground(PDMode7_Display *display)
     return display->background;
 }
 
-static PDMode7_Shader* displayGetPlaneShader(PDMode7_Display *display)
+static PDMode7_Shader* displayGetFloorShader(PDMode7_Display *display)
 {
-    return display->planeShader;
+    return display->floorShader;
 }
 
-static void displaySetPlaneShader(PDMode7_Display *display, PDMode7_Shader *shader)
+static void displaySetFloorShader(PDMode7_Display *display, PDMode7_Shader *shader)
 {
     if(shader && shader->luaRef)
     {
         GC_retain(shader->luaRef);
     }
-    if(display->planeShader)
+    if(display->floorShader)
     {
-        releaseShader(display->planeShader);
+        releaseShader(display->floorShader);
     }
-    display->planeShader = shader;
+    display->floorShader = shader;
 }
 
 static PDMode7_Shader* displayGetCeilingShader(PDMode7_Display *display)
@@ -2328,9 +2427,9 @@ static void freeDisplay(PDMode7_Display *display)
             GC_release(background->luaBitmap->luaRef);
         }
         
-        if(display->planeShader)
+        if(display->floorShader)
         {
-            releaseShader(display->planeShader);
+            releaseShader(display->floorShader);
         }
         
         if(display->ceilingShader)
@@ -3214,8 +3313,8 @@ static PDMode7_Tilemap* newTilemap(PDMode7_World *world, int tileWidth, int tile
         return NULL;
     }
     
-    int rows = (world->width + tileWidth - 1) / tileWidth;
-    int columns = (world->height + tileHeight - 1) / tileHeight;
+    int rows = (world->height + tileHeight - 1) / tileHeight;
+    int columns = (world->width + tileWidth - 1) / tileWidth;
     
     PDMode7_Tilemap *tilemap = playdate->system->realloc(NULL, sizeof(PDMode7_Tilemap));
     
@@ -3238,6 +3337,7 @@ static PDMode7_Tilemap* newTilemap(PDMode7_World *world, int tileWidth, int tile
     
     tilemap->fillBitmap = NULL;
     tilemap->fillBitmapScale_log = 0;
+    tilemap->hasMask = 0;
     tilemap->luaRef = NULL;
     
     return tilemap;
@@ -3269,6 +3369,10 @@ static void tilemapSetBitmapAtIndex(PDMode7_Tilemap *tilemap, PDMode7_Bitmap *bi
         
         tile->bitmap = bitmap;
         tile->scale_log = log2_int(scale);
+        
+        if(bitmap->mask){
+            tilemap->hasMask = 1;
+        }
     }
 }
 
@@ -3451,6 +3555,39 @@ static PDMode7_Vec3 vec3_subtract(PDMode7_Vec3 v1, PDMode7_Vec3 v2)
 static float vec3_dot(PDMode7_Vec3 v1, PDMode7_Vec3 v2)
 {
     return v1.x * v2.x + v1.y * v2.y + v1.z * v2.z;
+}
+
+static inline PDMode7_LCDBitmap newLCDBitmapWrapper(void)
+{
+    return (PDMode7_LCDBitmap){
+        .bitmap = NULL,
+        .luaBitmap = NULL,
+        .width = 0,
+        .height = 0,
+        .rowbytes = 0,
+        .data = 0,
+        .mask = 0
+    };
+}
+
+static PDMode7_LCDBitmap newLCDBitmapWrapperFrom(LCDBitmap *bitmap, _PDMode7_LuaBitmap *luaBitmap){
+    PDMode7_LCDBitmap wrapper = newLCDBitmapWrapper();
+    
+    if(bitmap){
+        int width; int height; int rowbytes; uint8_t *mask; uint8_t *data;
+        playdate->graphics->getBitmapData(bitmap, &width, &height, &rowbytes, &mask, &data);
+        
+        wrapper.bitmap = bitmap;
+        wrapper.width = width;
+        wrapper.height = height;
+        wrapper.rowbytes = rowbytes;
+        wrapper.data = data;
+        wrapper.mask = mask;
+    }
+    
+    wrapper.luaBitmap = luaBitmap;
+    
+    return wrapper;
 }
 
 static inline PDMode7_Color newGrayscaleColor(uint8_t gray, uint8_t alpha)
@@ -4594,6 +4731,7 @@ static char *lua_kWorld = "mode7.world";
 static char *lua_kDisplay = "mode7.display";
 static char *lua_kBitmap = "mode7.bitmap";
 static char *lua_kBitmapLayer = "mode7.bitmap.layer";
+static char *lua_kPlane = "mode7.plane";
 static char *lua_kCamera = "mode7.camera";
 static char *lua_kSprite = "mode7.sprite";
 static char *lua_kMode7SpriteDataSource = "mode7.sprite.datasource";
@@ -4710,43 +4848,27 @@ static int lua_newTilemap(lua_State *L)
     return 1;
 }
 
-static int lua_getPlaneBitmap(lua_State *L)
-{
-    PDMode7_World *world = playdate->lua->getArgObject(1, lua_kWorld, NULL);
-    PDMode7_Bitmap *bitmap = getPlaneBitmap(world);
-    playdate->lua->pushObject(bitmap, lua_kBitmap, 0);
-    return 1;
-}
-
-static int lua_setPlaneBitmap(lua_State *L)
-{
-    PDMode7_World *world = playdate->lua->getArgObject(1, lua_kWorld, NULL);
-    PDMode7_Bitmap *bitmap = playdate->lua->getArgObject(2, lua_kBitmap, NULL);
-    setPlaneBitmap(world, bitmap);
-    return 0;
-}
-
-static int lua_getCeilingBitmap(lua_State *L)
-{
-    PDMode7_World *world = playdate->lua->getArgObject(1, lua_kWorld, NULL);
-    PDMode7_Bitmap *bitmap = getCeilingBitmap(world);
-    playdate->lua->pushObject(bitmap, lua_kBitmap, 0);
-    return 1;
-}
-
-static int lua_setCeilingBitmap(lua_State *L)
-{
-    PDMode7_World *world = playdate->lua->getArgObject(1, lua_kWorld, NULL);
-    PDMode7_Bitmap *bitmap = playdate->lua->getArgObject(2, lua_kBitmap, NULL);
-    setCeilingBitmap(world, bitmap);
-    return 0;
-}
-
 static int lua_worldGetMainDisplay(lua_State *L)
 {
     PDMode7_World *world = playdate->lua->getArgObject(1, lua_kWorld, NULL);
     PDMode7_Display *display = worldGetMainDisplay(world);
     playdate->lua->pushObject(display, lua_kDisplay, 0);
+    return 1;
+}
+
+static int lua_worldGetFloor(lua_State *L)
+{
+    PDMode7_World *world = playdate->lua->getArgObject(1, lua_kWorld, NULL);
+    PDMode7_Plane *plane = worldGetFloor(world);
+    playdate->lua->pushObject(plane, lua_kPlane, 0);
+    return 1;
+}
+
+static int lua_worldGetCeiling(lua_State *L)
+{
+    PDMode7_World *world = playdate->lua->getArgObject(1, lua_kWorld, NULL);
+    PDMode7_Plane *ceiling = worldGetCeiling(world);
+    playdate->lua->pushObject(ceiling, lua_kPlane, 0);
     return 1;
 }
 
@@ -4756,88 +4878,6 @@ static int lua_addDisplay(lua_State *L)
     PDMode7_Display *display = playdate->lua->getArgObject(2, lua_kDisplay, NULL);
     int added = addDisplay(world, display);
     playdate->lua->pushBool(added);
-    return 1;
-}
-
-static int lua_getPlaneFillColor(lua_State *L)
-{
-    PDMode7_World *world = playdate->lua->getArgObject(1, lua_kWorld, NULL);
-    int clen;
-    lua_pushColor(L, getPlaneFillColor(world), &clen);
-    return clen;
-}
-
-static int lua_setPlaneFillColor(lua_State *L)
-{
-    PDMode7_World *world = playdate->lua->getArgObject(1, lua_kWorld, NULL);
-    int ci = 2;
-    setPlaneFillColor(world, lua_getColor(L, &ci));
-    return 0;
-}
-
-static int lua_getCeilingFillColor(lua_State *L)
-{
-    PDMode7_World *world = playdate->lua->getArgObject(1, lua_kWorld, NULL);
-    int clen;
-    lua_pushColor(L, getCeilingFillColor(world), &clen);
-    return clen;
-}
-
-static int lua_setCeilingFillColor(lua_State *L)
-{
-    PDMode7_World *world = playdate->lua->getArgObject(1, lua_kWorld, NULL);
-    int ci = 2;
-    setCeilingFillColor(world, lua_getColor(L, &ci));
-    return 0;
-}
-
-static int lua_planeColorAt(lua_State *L)
-{
-    PDMode7_World *world = playdate->lua->getArgObject(1, lua_kWorld, NULL);
-    int x = playdate->lua->getArgInt(2);
-    int y = playdate->lua->getArgInt(3);
-    int clen;
-    lua_pushColor(L, planeColorAt_public(world, &world->plane, x, y), &clen);
-    return clen;
-}
-
-static int lua_ceilingColorAt(lua_State *L)
-{
-    PDMode7_World *world = playdate->lua->getArgObject(1, lua_kWorld, NULL);
-    int x = playdate->lua->getArgInt(2);
-    int y = playdate->lua->getArgInt(3);
-    int clen;
-    lua_pushColor(L, planeColorAt_public(world, &world->ceiling, x, y), &clen);
-    return clen;
-}
-
-static int lua_setPlaneTilemap(lua_State *L)
-{
-    PDMode7_World *world = playdate->lua->getArgObject(1, lua_kWorld, NULL);
-    PDMode7_Tilemap *tilemap = playdate->lua->getArgObject(2, lua_kTilemap, NULL);
-    setPlaneTilemap_generic(&world->plane, tilemap);
-    return 0;
-}
-
-static int lua_getPlaneTilemap(lua_State *L)
-{
-    PDMode7_World *world = playdate->lua->getArgObject(1, lua_kWorld, NULL);
-    playdate->lua->pushObject(world->plane.tilemap, lua_kTilemap, 0);
-    return 1;
-}
-
-static int lua_setCeilingTilemap(lua_State *L)
-{
-    PDMode7_World *world = playdate->lua->getArgObject(1, lua_kWorld, NULL);
-    PDMode7_Tilemap *tilemap = playdate->lua->getArgObject(2, lua_kTilemap, NULL);
-    setPlaneTilemap_generic(&world->ceiling, tilemap);
-    return 0;
-}
-
-static int lua_getCeilingTilemap(lua_State *L)
-{
-    PDMode7_World *world = playdate->lua->getArgObject(1, lua_kWorld, NULL);
-    playdate->lua->pushObject(world->ceiling.tilemap, lua_kTilemap, 0);
     return 1;
 }
 
@@ -4958,23 +4998,11 @@ static const lua_reg lua_world[] = {
     { "addSprite", lua_addSprite },
     { "getSprites", lua_getSprites },
     { "getVisibleSpriteInstances", lua_getVisibleSpriteInstances },
-    { "_getPlaneFillColor", lua_getPlaneFillColor },
-    { "_setPlaneFillColor", lua_setPlaneFillColor },
-    { "_getCeilingFillColor", lua_getCeilingFillColor },
-    { "_setCeilingFillColor", lua_setCeilingFillColor },
-    { "getPlaneBitmap", lua_getPlaneBitmap },
-    { "setPlaneBitmap", lua_setPlaneBitmap },
-    { "getCeilingBitmap", lua_getCeilingBitmap },
-    { "setCeilingBitmap", lua_setCeilingBitmap },
     { "getMainDisplay", lua_worldGetMainDisplay },
+    { "getFloor", lua_worldGetFloor },
+    { "getCeiling", lua_worldGetCeiling },
     { "addDisplay", lua_addDisplay },
     { "newTilemap", lua_newTilemap },
-    { "setPlaneTilemap", lua_setPlaneTilemap },
-    { "getPlaneTilemap", lua_getPlaneTilemap },
-    { "setCeilingTilemap", lua_setCeilingTilemap },
-    { "getCeilingTilemap", lua_getCeilingTilemap },
-    { "_planeColorAt", lua_planeColorAt },
-    { "_ceilingColorAt", lua_ceilingColorAt },
     { "displayToPlanePoint", lua_displayToPlanePoint },
     { "worldToDisplayPoint", lua_worldToDisplayPoint },
     { "displayMultiplierForScanlineAt", lua_displayMultiplierForScanlineAt },
@@ -4983,6 +5011,110 @@ static const lua_reg lua_world[] = {
     { "update", lua_worldUpdate },
     { "draw", lua_worldDraw },
     { "__gc", lua_freeWorld },
+    { NULL, NULL }
+};
+
+static int lua_planeGetBitmap(lua_State *L)
+{
+    PDMode7_Plane *plane = playdate->lua->getArgObject(1, lua_kPlane, NULL);
+    PDMode7_Bitmap *bitmap = planeGetBitmap(plane);
+    playdate->lua->pushObject(bitmap, lua_kBitmap, 0);
+    return 1;
+}
+
+static int lua_planeSetBitmap(lua_State *L)
+{
+    PDMode7_Plane *plane = playdate->lua->getArgObject(1, lua_kPlane, NULL);
+    PDMode7_Bitmap *bitmap = playdate->lua->getArgObject(2, lua_kBitmap, NULL);
+    planeSetBitmap(plane, bitmap);
+    return 0;
+}
+
+static int lua_planeGetBitmapMask(lua_State *L)
+{
+    PDMode7_Plane *plane = playdate->lua->getArgObject(1, lua_kPlane, NULL);
+    _PDMode7_LuaBitmap *bitmap = getPlaneLuaBitmapMask(plane);
+    playdate->lua->pushObject(bitmap, lua_kBitmap, 0);
+    return 1;
+}
+
+static int lua_planeSetBitmapMask(lua_State *L)
+{
+    PDMode7_Plane *plane = playdate->lua->getArgObject(1, lua_kPlane, NULL);
+    _PDMode7_LuaBitmap *bitmap = playdate->lua->getArgObject(2, lua_kBitmap, NULL);
+    setPlaneBitmapMask_generic(plane, bitmap->LCDBitmap, bitmap);
+    return 0;
+}
+
+static int lua_planeGetFillColor(lua_State *L)
+{
+    PDMode7_Plane *plane = playdate->lua->getArgObject(1, lua_kPlane, NULL);
+    int clen;
+    lua_pushColor(L, planeGetFillColor(plane), &clen);
+    return clen;
+}
+
+static int lua_planeSetFillColor(lua_State *L)
+{
+    PDMode7_Plane *plane = playdate->lua->getArgObject(1, lua_kPlane, NULL);
+    int ci = 2;
+    planeSetFillColor(plane, lua_getColor(L, &ci));
+    return 0;
+}
+
+static int lua_planeColorAt(lua_State *L)
+{
+    PDMode7_Plane *plane = playdate->lua->getArgObject(1, lua_kPlane, NULL);
+    int x = playdate->lua->getArgInt(2);
+    int y = playdate->lua->getArgInt(3);
+    int clen;
+    lua_pushColor(L, planeColorAt_public(plane, x, y), &clen);
+    return clen;
+}
+
+static int lua_planeSetTilemap(lua_State *L)
+{
+    PDMode7_Plane *plane = playdate->lua->getArgObject(1, lua_kPlane, NULL);
+    PDMode7_Tilemap *tilemap = playdate->lua->getArgObject(2, lua_kTilemap, NULL);
+    setPlaneTilemap_generic(plane, tilemap);
+    return 0;
+}
+
+static int lua_planeGetTilemap(lua_State *L)
+{
+    PDMode7_Plane *plane = playdate->lua->getArgObject(1, lua_kPlane, NULL);
+    playdate->lua->pushObject(plane->tilemap, lua_kTilemap, 0);
+    return 1;
+}
+
+static int lua_planeSetOffset(lua_State *L)
+{
+    PDMode7_Plane *plane = playdate->lua->getArgObject(1, lua_kPlane, NULL);
+    int offset = playdate->lua->getArgInt(2);
+    planeSetOffset(plane, offset);
+    return 0;
+}
+
+static int lua_planeGetOffset(lua_State *L)
+{
+    PDMode7_Plane *plane = playdate->lua->getArgObject(1, lua_kPlane, NULL);
+    int offset = planeGetOffset(plane);
+    playdate->lua->pushInt(offset);
+    return 1;
+}
+
+static const lua_reg lua_plane[] = {
+    { "_getFillColor", lua_planeGetFillColor },
+    { "_setFillColor", lua_planeSetFillColor },
+    { "getBitmap", lua_planeGetBitmap },
+    { "setBitmap", lua_planeSetBitmap },
+    { "getBitmapMask", lua_planeGetBitmapMask },
+    { "setBitmapMask", lua_planeSetBitmapMask },
+    { "setTilemap", lua_planeSetTilemap },
+    { "getTilemap", lua_planeGetTilemap },
+    { "_colorAt", lua_planeColorAt },
+    { "setOffset", lua_planeSetOffset },
+    { "getOffset", lua_planeGetOffset },
     { NULL, NULL }
 };
 
@@ -5045,18 +5177,18 @@ static int lua_displaySetDitherType(lua_State *L)
     return 0;
 }
 
-static int lua_displaySetPlaneShader(lua_State *L)
+static int lua_displaySetFloorShader(lua_State *L)
 {
     PDMode7_Display *display = playdate->lua->getArgObject(1, lua_kDisplay, NULL);
     PDMode7_Shader *shader = lua_getShader(L, 2);
-    displaySetPlaneShader(display, shader);
+    displaySetFloorShader(display, shader);
     return 0;
 }
 
-static int lua_displayGetPlaneShader(lua_State *L)
+static int lua_displayGetFloorShader(lua_State *L)
 {
     PDMode7_Display *display = playdate->lua->getArgObject(1, lua_kDisplay, NULL);
-    PDMode7_Shader *shader = displayGetPlaneShader(display);
+    PDMode7_Shader *shader = displayGetFloorShader(display);
     lua_pushShader(L, shader);
     return 1;
 }
@@ -5208,8 +5340,8 @@ static const lua_reg lua_display[] = {
     { "setScale", lua_displaySetScale },
     { "getDitherType", lua_displayGetDitherType },
     { "setDitherType", lua_displaySetDitherType },
-    { "getPlaneShader", lua_displayGetPlaneShader },
-    { "setPlaneShader", lua_displaySetPlaneShader },
+    { "getFloorShader", lua_displayGetFloorShader },
+    { "setFloorShader", lua_displaySetFloorShader },
     { "getCeilingShader", lua_displayGetCeilingShader },
     { "setCeilingShader", lua_displaySetCeilingShader },
     { "getRect", lua_displayGetRect },
@@ -6715,24 +6847,12 @@ void PDMode7_init(PlaydateAPI *pd, int enableLua)
     mode7->world->newTilemap = newTilemap;  // LUACHECK
     mode7->world->getMainDisplay = worldGetMainDisplay; // LUACHECK
     mode7->world->getMainCamera = worldGetMainCamera;
-    mode7->world->planeColorAt = worldPlaneColorAt;  // LUACHECK=planeColorAt
-    mode7->world->ceilingColorAt = worldCeilingColorAt; // LUACHECK=ceilingColorAt
+    mode7->world->getFloor = worldGetFloor;
+    mode7->world->getCeiling = worldGetCeiling;
     mode7->world->getSize = worldGetSize;
     mode7->world->getScale = worldGetScale;
     mode7->world->update = worldUpdate; // LUACHECK
     mode7->world->draw = worldDraw; // LUACHECK
-    mode7->world->getPlaneBitmap = getPlaneBitmap; // LUACHECK
-    mode7->world->setPlaneBitmap = setPlaneBitmap; // LUACHECK
-    mode7->world->getPlaneFillColor = getPlaneFillColor; // LUACHECK
-    mode7->world->setPlaneFillColor = setPlaneFillColor; // LUACHECK
-    mode7->world->getCeilingBitmap = getCeilingBitmap; // LUACHECK
-    mode7->world->setCeilingBitmap = setCeilingBitmap; // LUACHECK
-    mode7->world->getCeilingFillColor = getCeilingFillColor; // LUACHECK
-    mode7->world->setCeilingFillColor = setCeilingFillColor; // LUACHECK
-    mode7->world->setPlaneTilemap = setPlaneTilemap; // LUACHECK
-    mode7->world->getPlaneTilemap = getPlaneTilemap; // LUACHECK
-    mode7->world->setCeilingTilemap = setCeilingTilemap; // LUACHECK
-    mode7->world->getCeilingTilemap = getCeilingTilemap; // LUACHECK
     mode7->world->addSprite = addSprite; // LUACHECK
     mode7->world->addDisplay = addDisplay; // LUACHECK
     mode7->world->getSprites = getSprites; // LUACHECK
@@ -6744,6 +6864,19 @@ void PDMode7_init(PlaydateAPI *pd, int enableLua)
     mode7->world->planeToBitmapPoint = planeToBitmapPoint; // LUACHECK
     mode7->world->freeWorld = freeWorld; // LUACHECK
     
+    mode7->plane = playdate->system->realloc(NULL, sizeof(PDMode7_Plane_API));
+    mode7->plane->getBitmap = planeGetBitmap; // LUACHECK
+    mode7->plane->setBitmap = planeSetBitmap; // LUACHECK
+    mode7->plane->getBitmapMask = planeGetBitmapMask; // LUACHECK
+    mode7->plane->setBitmapMask = planeSetBitmapMask_public; // LUACHECK
+    mode7->plane->getFillColor = planeGetFillColor; // LUACHECK
+    mode7->plane->setFillColor = planeSetFillColor; // LUACHECK
+    mode7->plane->setTilemap = planeSetTilemap; // LUACHECK
+    mode7->plane->getTilemap = planeGetTilemap; // LUACHECK
+    mode7->plane->colorAt = planeColorAt_public;  // LUACHECK=planeColorAt
+    mode7->plane->setOffset = planeSetOffset; // LUACHECK
+    mode7->plane->getOffset = planeGetOffset; // LUACHECK
+
     mode7->display = playdate->system->realloc(NULL, sizeof(PDMode7_Display_API));
     mode7->display->newDisplay = newDisplay; // LUACHECK
     mode7->display->getRect = displayGetRect; // LUACHECK
@@ -6759,8 +6892,8 @@ void PDMode7_init(PlaydateAPI *pd, int enableLua)
     mode7->display->setScale = displaySetScale; // LUACHECK
     mode7->display->getDitherType = displayGetDitherType; // LUACHECK
     mode7->display->setDitherType = displaySetDitherType; // LUACHECK
-    mode7->display->getPlaneShader = displayGetPlaneShader; // LUACHECK
-    mode7->display->setPlaneShader = displaySetPlaneShader; // LUACHECK
+    mode7->display->getFloorShader = displayGetFloorShader; // LUACHECK
+    mode7->display->setFloorShader = displaySetFloorShader; // LUACHECK
     mode7->display->getCeilingShader = displayGetCeilingShader; // LUACHECK
     mode7->display->setCeilingShader = displaySetCeilingShader; // LUACHECK
     mode7->display->getHorizon = displayGetHorizon; // LUACHECK
@@ -6944,6 +7077,7 @@ void PDMode7_init(PlaydateAPI *pd, int enableLua)
     if(enableLua)
     {
         playdate->lua->registerClass(lua_kWorld, lua_world, NULL, 0, NULL);
+        playdate->lua->registerClass(lua_kPlane, lua_plane, NULL, 0, NULL);
         playdate->lua->registerClass(lua_kDisplay, lua_display, NULL, 0, NULL);
         playdate->lua->registerClass(lua_kBitmap, lua_bitmap, NULL, 0, NULL);
         playdate->lua->registerClass(lua_kBitmapLayer, lua_bitmapLayer, NULL, 0, NULL);

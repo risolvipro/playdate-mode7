@@ -55,59 +55,33 @@ mode7.world.new = function(configuration)
     )
 end
 
+-- Plane
+
 --- Returns the plane color to be used for the out-of-bounds space.
 ---
---- https://risolvipro.github.io/playdate-mode7/Lua-API.html#def-world-getPlaneFillColor
+--- https://risolvipro.github.io/playdate-mode7/Lua-API.html#def-plane-getFillColor
 ---@return mode7.color
-function mode7.world:getPlaneFillColor()
-    local gray, alpha = self:_getPlaneFillColor()
+function mode7.plane:getFillColor()
+    local gray, alpha = self:_getFillColor()
     return mode7.color.grayscale.new(gray, alpha)
 end
 
 --- Sets the plane color to be used for the out-of-bounds space.
 ---
---- https://risolvipro.github.io/playdate-mode7/Lua-API.html#def-world-setPlaneFillColor
+--- https://risolvipro.github.io/playdate-mode7/Lua-API.html#def-plane-setFillColor
 ---@param color mode7.color
-function mode7.world:setPlaneFillColor(color)
-    self:_setPlaneFillColor(color.gray, color.alpha)
-end
-
---- Returns the ceiling color to be used for the out-of-bounds space.
----
---- https://risolvipro.github.io/playdate-mode7/Lua-API.html#def-world-getCeilingFillColor
----@return mode7.color
-function mode7.world:getCeilingFillColor()
-    local gray, alpha = self:_getCeilingFillColor()
-    return mode7.color.grayscale.new(gray, alpha)
-end
-
---- Sets the ceiling color to be used for the out-of-bounds space.
----
---- https://risolvipro.github.io/playdate-mode7/Lua-API.html#def-world-setCeilingFillColor
----@param color mode7.color
-function mode7.world:setCeilingFillColor(color)
-    self:_setCeilingFillColor(color.gray, color.alpha)
+function mode7.plane:setFillColor(color)
+    self:_setFillColor(color.gray, color.alpha)
 end
 
 --- Gets the color of the plane at the specified point.
 ---
---- https://risolvipro.github.io/playdate-mode7/Lua-API.html#def-world-planeColorAt
+--- https://risolvipro.github.io/playdate-mode7/Lua-API.html#def-plane-colorAt
 ---@param x number
 ---@param y number
 ---@return mode7.color
-function mode7.world:planeColorAt(x, y)
+function mode7.plane:planeColorAt(x, y)
     local gray, alpha = self:_planeColorAt(x, y)
-    return mode7.color.grayscale.new(gray, alpha)
-end
-
---- Gets the color of the ceiling at the specified point.
----
---- https://risolvipro.github.io/playdate-mode7/Lua-API.html#def-world-ceilingColorAt
----@param x number
----@param y number
----@return mode7.color
-function mode7.world:ceilingColorAt(x, y)
-    local gray, alpha = self:_ceilingColorAt(x, y)
     return mode7.color.grayscale.new(gray, alpha)
 end
 

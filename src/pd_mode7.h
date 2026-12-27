@@ -19,6 +19,10 @@
 #define PD_MODE7_SHADER 0
 #endif
 
+#ifndef PD_MODE7_PLANE_MASK
+#define PD_MODE7_PLANE_MASK 0
+#endif
+
 #ifndef PD_MODE7_TILEMAP
 #define PD_MODE7_TILEMAP 0
 #endif
@@ -108,6 +112,7 @@ typedef struct PDMode7_Bitmap PDMode7_Bitmap;
 typedef struct PDMode7_BitmapLayer PDMode7_BitmapLayer;
 typedef struct PDMode7_Background PDMode7_Background;
 typedef struct PDMode7_Display PDMode7_Display;
+typedef struct PDMode7_Plane PDMode7_Plane;
 typedef struct PDMode7_Camera PDMode7_Camera;
 typedef struct PDMode7_SpriteDataSource PDMode7_SpriteDataSource;
 typedef struct PDMode7_Sprite PDMode7_Sprite;
@@ -131,20 +136,8 @@ typedef struct PDMode7_World_API {
     float(*getScale)(PDMode7_World *world);
     PDMode7_Display*(*getMainDisplay)(PDMode7_World *world);
     PDMode7_Camera*(*getMainCamera)(PDMode7_World *world);
-    PDMode7_Color(*planeColorAt)(PDMode7_World *world, int x, int y);
-    PDMode7_Color(*ceilingColorAt)(PDMode7_World *world, int x, int y);
-    void(*setPlaneBitmap)(PDMode7_World *world, PDMode7_Bitmap *bitmap);
-    PDMode7_Bitmap*(*getPlaneBitmap)(PDMode7_World *world);
-    void(*setPlaneFillColor)(PDMode7_World *world, PDMode7_Color color);
-    PDMode7_Color(*getPlaneFillColor)(PDMode7_World *world);
-    void(*setCeilingBitmap)(PDMode7_World *world, PDMode7_Bitmap *bitmap);
-    PDMode7_Bitmap*(*getCeilingBitmap)(PDMode7_World *world);
-    void(*setCeilingFillColor)(PDMode7_World *world, PDMode7_Color color);
-    PDMode7_Color(*getCeilingFillColor)(PDMode7_World *world);
-    void(*setPlaneTilemap)(PDMode7_World *world, PDMode7_Tilemap *tilemap);
-    PDMode7_Tilemap*(*getPlaneTilemap)(PDMode7_World *world);
-    void(*setCeilingTilemap)(PDMode7_World *world, PDMode7_Tilemap *tilemap);
-    PDMode7_Tilemap*(*getCeilingTilemap)(PDMode7_World *world);
+    PDMode7_Plane*(*getFloor)(PDMode7_World *world);
+    PDMode7_Plane*(*getCeiling)(PDMode7_World *world);
     PDMode7_Tilemap*(*newTilemap)(PDMode7_World *world, int tileWidth, int tileHeight);
     PDMode7_Vec3(*worldToDisplayPoint)(PDMode7_World *world, PDMode7_Vec3 point, PDMode7_Display *display);
     PDMode7_Vec3(*displayToPlanePoint)(PDMode7_World *world, int displayX, int displayY, PDMode7_Display *display);
@@ -159,6 +152,20 @@ typedef struct PDMode7_World_API {
     void(*draw)(PDMode7_World *world, PDMode7_Display *display);
     void(*freeWorld)(PDMode7_World *world);
 } PDMode7_World_API;
+
+typedef struct PDMode7_Plane_API {
+    PDMode7_Color(*colorAt)(PDMode7_Plane *plane, int x, int y);
+    void(*setBitmap)(PDMode7_Plane *plane, PDMode7_Bitmap *bitmap);
+    PDMode7_Bitmap*(*getBitmap)(PDMode7_Plane *plane);
+    void(*setBitmapMask)(PDMode7_Plane *plane, LCDBitmap *bitmap);
+    LCDBitmap*(*getBitmapMask)(PDMode7_Plane *plane);
+    void(*setFillColor)(PDMode7_Plane *plane, PDMode7_Color color);
+    PDMode7_Color(*getFillColor)(PDMode7_Plane *plane);
+    void(*setTilemap)(PDMode7_Plane *plane, PDMode7_Tilemap *tilemap);
+    PDMode7_Tilemap*(*getTilemap)(PDMode7_Plane *plane);
+    void(*setOffset)(PDMode7_Plane *plane, int offset);
+    int(*getOffset)(PDMode7_Plane *plane);
+} PDMode7_Plane_API;
 
 typedef struct PDMode7_Camera_API {
     PDMode7_Camera*(*newCamera)(void);
@@ -201,8 +208,8 @@ typedef struct PDMode7_Display_API {
     void(*setScale)(PDMode7_Display *display, PDMode7_DisplayScale scale);
     PDMode7_DitherType(*getDitherType)(PDMode7_Display *display);
     void(*setDitherType)(PDMode7_Display *display, PDMode7_DitherType type);
-    void(*setPlaneShader)(PDMode7_Display *display, PDMode7_Shader *shader);
-    PDMode7_Shader*(*getPlaneShader)(PDMode7_Display *display);
+    void(*setFloorShader)(PDMode7_Display *display, PDMode7_Shader *shader);
+    PDMode7_Shader*(*getFloorShader)(PDMode7_Display *display);
     void(*setCeilingShader)(PDMode7_Display *display, PDMode7_Shader *shader);
     PDMode7_Shader*(*getCeilingShader)(PDMode7_Display *display);
     PDMode7_Shader*(*getShader)(void);
@@ -381,6 +388,7 @@ typedef struct PDMode7_Bitmap_API {
 typedef struct PDMode7_API {
     PDMode7_Pool_API *pool;
     PDMode7_World_API *world;
+    PDMode7_Plane_API *plane;
     PDMode7_Display_API *display;
     PDMode7_Background_API *background;
     PDMode7_Camera_API *camera;
